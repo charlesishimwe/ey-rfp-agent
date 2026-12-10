@@ -1,9 +1,2 @@
-streamlit
-langgraph
-langchain
-langchain-ollama
-pydantic
-python-dotenv
-pypdf
-pandas
-pytest
+# RFPilot AI — pinned dependency set
+-r requirements-lock.txt

@@ -1,4 +1,17 @@
+import os
+
+import pytest
+
 from src.llm_service import generate_response
+
+
+pytestmark = pytest.mark.skipif(
+    os.getenv("RUN_OLLAMA_INTEGRATION") != "1",
+    reason=(
+        "Live Ollama integration test is opt-in. "
+        "Set RUN_OLLAMA_INTEGRATION=1 to execute it."
+    ),
+)
 
 
 def test_llm_returns_response():
