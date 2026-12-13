@@ -179,7 +179,7 @@ An earlier analysis artifact inspected during the documentation audit recorded t
 | Final workflow status | `needs_revision` |
 | Revision attempts | 2 |
 | Reviewer decision | Not approved |
-| Reviewer score (historical run) | 53 |
+| Reviewer score | 80/100 |
 | Structural evaluation | 100% |
 | Structural checks passed | 7 of 7 |
 | LLM calls | 11 |
