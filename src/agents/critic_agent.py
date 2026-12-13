@@ -69,18 +69,40 @@ def finalize_review(review: ReviewOutput) -> ReviewOutput:
             "or Insufficient."
         )
 
-    if not isinstance(review.issues, list) or len(review.issues) > 8:
-        raise ValueError("Reviewer issues must be a list containing at most 8 items.")
-
-    if not isinstance(review.recommendations, list) or len(review.recommendations) > 8:
+    if not isinstance(review.findings, list) or len(review.findings) > 14:
         raise ValueError(
-            "Reviewer recommendations must be a list containing at most 8 items."
+            "Reviewer findings must be a list containing at most 14 items."
         )
+
+    # Retain validation for legacy records during migration.
+    if not isinstance(review.issues, list) or len(review.issues) > 8:
+        raise ValueError("Legacy reviewer issues must contain at most 8 items.")
+
+    if (
+        not isinstance(review.recommendations, list)
+        or len(review.recommendations) > 8
+    ):
+        raise ValueError(
+            "Legacy reviewer recommendations must contain at most 8 items."
+        )
+
+    for index, finding in enumerate(review.findings, start=1):
+        approaches = finding.correction_approaches
+        normalized = {
+            " ".join(item.casefold().split())
+            for item in approaches
+        }
+        if len(approaches) != 2 or len(normalized) != 2:
+            raise ValueError(
+                f"Finding {index} must contain exactly two distinct "
+                "correction approaches."
+            )
 
     total_score = calculate_review_score(review)
 
     approved = (
         total_score >= 85
+        and not review.findings
         and not review.issues
         and review.evidence_coverage == "Complete"
     )
@@ -143,14 +165,73 @@ REVIEW METHOD:
 4. Distinguish present-but-incomplete from completely absent.
 5. Check whether each listed risk has a specific mitigation.
 6. Check technology consistency across components.
-7. Identify assumptions that are not confirmed by the RFP.
-8. Every issue must identify the actual gap and supporting evidence.
-9. Do not create generic issues such as "provide sufficient evidence"
-   without explaining precisely what is missing.
-10. Do not repeat the same gap under multiple categories.
-11. If a category is adequately addressed, award appropriate points.
-12. Do not give every category zero unless the entire solution has
+7. Assess assumptions transparency across all supplied sections:
+   REQUIREMENTS.assumptions, ARCHITECTURE.components[].assumptions,
+   each component's decision_status, and RISKS.risks[].evidence_or_assumption.
+8. Distinguish an empty client-assumptions list from an absence of solution
+   assumptions. The RFP may state no assumptions while the proposed design
+   still contains material unresolved decisions.
+9. Check whether material unresolved decisions are explicit, specific,
+   and distinguishable from RFP facts and provider proposals. Check for
+   rationale, accountable owner, impact if unresolved or false, and a
+   validation approach. Do not demand these details for immaterial choices.
+10. Check consistency: a material unresolved decision should not be presented
+    elsewhere as a confirmed requirement, approved client decision, or
+    implemented control. A proposed design choice is not automatically a
+    client assumption; assess its unresolved dependencies.
+11. Check that risk evidence_or_assumption distinguishes RFP facts from
+    professional assessments and proposed-design dependencies.
+12. Do not penalize the solution merely because the RFP contains no
+    client-stated assumptions. Penalize material uncertainties that are
+    hidden, mislabeled, unsupported, contradictory, or lack meaningful
+    validation.
+13. Every issue must identify the actual gap and supporting evidence.
+14. Do not create generic issues such as "provide sufficient evidence"
+    without explaining precisely what is missing.
+15. Do not repeat the same gap under multiple categories.
+16. If a category is adequately addressed, award appropriate points.
+17. Do not give every category zero unless the entire solution has
     no usable evidence. Do not invent positive scores either.
+
+ASSUMPTIONS TRANSPARENCY — SPECIFIC 0–5 RUBRIC:
+Score only the transparency and treatment of assumptions; do not score
+architecture completeness or risk quality again in this category.
+
+5 — EXCELLENT:
+All material assumptions and unresolved dependencies across the supplied
+requirements, architecture and risk analysis are explicitly identified;
+RFP facts, provider proposals and unresolved decisions are clearly separated;
+material entries explain rationale, owner, impact and validation; decision
+statuses and risk evidence are consistent; no material uncertainty is
+misrepresented as confirmed or implemented. An empty client-assumptions list
+is acceptable when the RFP states none, provided solution-side uncertainties
+are still transparently handled.
+
+4 — STRONG:
+The major assumptions and unresolved decisions are disclosed and correctly
+classified. There may be a minor omission in ownership, impact, rationale or
+validation, but no material uncertainty is concealed or misrepresented.
+
+3 — MODERATE:
+Some assumptions are identified, but one or more material decisions remain
+implicit, are weakly explained, or are inconsistently distinguished from
+facts or proposals. Validation or accountability is incomplete.
+
+2 — LIMITED:
+Assumption handling is fragmentary. Several material uncertainties are
+missing, generic, unsupported, or confused with requirements or commitments.
+
+1 — VERY LIMITED:
+Only isolated assumptions are mentioned; material uncertainties are largely
+undisclosed or materially misclassified.
+
+0 — NO EVIDENCE:
+There is no usable evidence of assumption identification or distinction
+between assumptions and established facts.
+
+Do not award 5 merely because assumptions lists exist or are non-empty.
+Do not deduct points merely because the RFP itself states no assumptions.
+Base the score on the actual supplied evidence and explain material gaps.
 
 SCORING LIMITS:
 requirements_coverage: 0-25
@@ -164,10 +245,14 @@ OUTPUT CONTRACT — FOLLOW ONCE, WITHOUT DUPLICATING FIELDS:
 - Return exactly one complete JSON data object matching ReviewOutput.
 - Include all six score_breakdown categories as evidence-based integers
   within their defined limits.
-- Return no more than 8 distinct issues. If more than 8 possible findings
-  exist, prioritize the 8 most material, specific, evidence-supported gaps.
-- Return no more than 8 recommendations. Each recommendation must address
-  an actual issue or a clearly evidenced improvement opportunity.
+- Return up to 14 distinct, verified structured findings.
+- Each finding must include its category, precise description, source_evidence,
+  evidence_observed, consequence, and exactly two distinct correction_approaches.
+- Each source_evidence item must identify a real supplied source record and
+  quote an exact, non-empty excerpt from that record.
+- Use only the source types and fields defined by ReviewFinding.
+- Do not invent findings to reach 14. Return fewer when fewer are verified.
+- Do not create separate issues or recommendations. Use findings only.
 - Do not repeat the same finding under different wording or categories.
 - Do not invent findings, evidence, or positive scores.
 - Do not return a total score; Python calculates it.

@@ -1,6 +1,7 @@
 import json
 import re
 from pathlib import Path
+from datetime import datetime
 from typing import TypeVar, get_args, get_origin
 
 from pydantic import BaseModel, ValidationError
@@ -9,6 +10,17 @@ from src.llm_service import generate_response
 
 T = TypeVar("T", bound=BaseModel)
 PROMPT_DIR = Path(__file__).resolve().parents[2] / "prompts"
+
+
+def _write_agent_trace(trace_dir: Path | None, filename: str, content: str) -> None:
+    """Write local critic diagnostics without interrupting agent execution."""
+    if trace_dir is None:
+        return
+    try:
+        trace_dir.mkdir(parents=True, exist_ok=True)
+        (trace_dir / filename).write_text(content, encoding="utf-8")
+    except OSError as exc:
+        print(f"  Warning: could not write critic diagnostic {filename}: {exc}")
 
 
 def load_prompt(filename: str) -> str:
@@ -239,7 +251,7 @@ def _normalise_architecture(data: dict) -> dict:
         result,
         "solution_overview", "overview", "architecture_overview",
         "solution_summary", "description",
-        default="Architecture overview requires confirmation during design."
+        default=""
     ))
 
     raw_components = _first(
@@ -268,25 +280,25 @@ def _normalise_architecture(data: dict) -> dict:
         name = _first(
             item, "name", "component_name", "component",
             "component_id", "id", "title", "technology", "tool",
-            default=f"Component {index}"
+            default=""
         )
 
         responsibility = _first(
             item, "responsibility", "purpose", "function",
             "description", "role", "capability",
-            default="Responsibility requires confirmation during solution design."
+            default=""
         )
 
         technology = _first(
             item, "technology", "tech", "tool", "platform",
             "implementation", "technology_stack",
-            default="To be selected during technical design."
+            default=""
         )
 
         rationale = _first(
             item, "rationale", "reason", "justification",
             "design_rationale", "value",
-            default="Design rationale requires validation during solution design."
+            default=""
         )
 
         def to_string_list(value):
@@ -329,15 +341,20 @@ def _normalise_architecture(data: dict) -> dict:
         implementation_evidence = _first(
             item, "implementation_evidence", "evidence",
             "source_evidence", "evidence_basis",
-            default=(
-                "Not explicitly established by the source RFP; "
-                "validate during design."
-            )
+            default=""
         )
 
         assumptions = to_string_list(_first(
             item, "assumptions", "open_questions",
             "items_to_confirm", default=[]
+        ))
+
+        source_requirement_evidence = to_string_list(_first(
+            item,
+            "source_requirement_evidence",
+            "requirement_evidence",
+            "source_requirement_quotes",
+            default=[]
         ))
 
         components.append({
@@ -349,6 +366,7 @@ def _normalise_architecture(data: dict) -> dict:
             "decision_status": decision_status,
             "implementation_evidence": str(implementation_evidence),
             "assumptions": assumptions,
+            "source_requirement_evidence": source_requirement_evidence,
         })
 
     result["components"] = components
@@ -469,6 +487,7 @@ def run_agent(
     schema: type[T],
     instructions: str,
     revision_feedback: str = "",
+    output_language: str = "English",
 ) -> T:
     """
     Execute an agent with bounded validation retries.
@@ -481,7 +500,66 @@ def run_agent(
     nested_schema_fields = _describe_schema_fields(schema)
 
     schema_specific_instructions = ""
-    if schema.__name__ == "RiskOutput":
+    if schema.__name__ == "ArchitectureOutput":
+        schema_specific_instructions = """
+ARCHITECTURE-SPECIFIC FIRST-PASS QUALITY RULES:
+
+SOURCE REQUIREMENT REVIEW:
+- Read every validated source requirement individually before designing.
+- Assess functional and non-functional requirements separately.
+- Do not silently omit a requirement because it is difficult to design.
+- Map a requirement ID only to a component whose described behavior
+  genuinely addresses that requirement.
+- Do not map a requirement merely because its wording appears in a
+  component description.
+- Do not create one artificial component per requirement.
+- If a requirement cannot yet be addressed by a defensible design,
+  leave it unmapped and identify the unresolved design gap honestly.
+- Never treat a traceability register as an implementation component.
+
+COMPONENT DESIGN:
+- Use coherent service boundaries based on actual responsibilities.
+- Explain inputs, processing, outputs, interfaces, dependencies and
+  relevant failure behavior in each component's responsibility.
+- Select feasible proposed technologies only where the source and
+  solution context justify them.
+- Explain why the proposed technology fits the responsibility and
+  identify meaningful alternatives or dependencies where relevant.
+- Distinguish proposed design from confirmed implementation.
+- Do not use generic labels such as "AI technology", "secure service",
+  or "scalable platform" as a substitute for an actual design.
+- Do not invent vendors, client systems, APIs, infrastructure,
+  numerical service levels, capacity figures or compliance commitments.
+- Identify client-owned policy decisions and unresolved dependencies
+  as assumptions rather than presenting them as confirmed facts.
+
+NON-FUNCTIONAL DESIGN:
+- Address security, privacy, latency, scalability, observability and
+  operational failure handling wherever the source requires them.
+- Explain the proposed control or design mechanism, its enforcement
+  point and relevant limitations.
+- Do not claim a control is deployed, tested or certified unless the
+  supplied evidence establishes that fact.
+
+END-TO-END ARCHITECTURE:
+- Explain the actual request and data lifecycle from user interaction
+  through API access, processing, dependencies and response.
+- Explain document ingestion and retrieval when required by the source.
+- Explain error handling, monitoring and operational responsibilities.
+- Make implementation phases verifiable, with concrete design,
+  build, validation and deployment activities.
+- Make trade-offs specific to the proposed solution, including
+  alternatives and consequences.
+
+FINAL SELF-REVIEW:
+Before returning JSON, check every source requirement against the
+proposed components. Verify that each mapping is justified by the
+component's actual responsibility. Check that all component fields
+contain substantive, internally consistent design evidence.
+Do not inflate coverage, add placeholder components or fabricate facts.
+Return only the required ArchitectureOutput JSON object.
+"""
+    elif schema.__name__ == "RiskOutput":
         schema_specific_instructions = """
 RISK-SPECIFIC VALIDATION RULES:
 - Every item in risks is a risk record, not a requirement record.
@@ -505,7 +583,19 @@ RISK-SPECIFIC VALIDATION RULES:
 """
 
     last_error = None
+    last_response = None
     max_attempts = 2 if schema.__name__ == "RiskOutput" else 3
+
+    trace_dir = None
+    if schema.__name__ == "ReviewOutput":
+        trace_stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        trace_dir = Path("outputs/critic_reviewer_trace") / trace_stamp
+        try:
+            trace_dir.mkdir(parents=True, exist_ok=False)
+            print(f"  Critic diagnostics: {trace_dir}")
+        except OSError as exc:
+            print(f"  Warning: critic diagnostics unavailable: {exc}")
+            trace_dir = None
 
     for attempt in range(1, max_attempts + 1):
         correction = ""
@@ -583,7 +673,7 @@ Rules:
 - Do not calculate or return a total score.
 - Python calculates the total and determines approval.
 - Preserve genuine findings.
-- Return no more than 8 issues and 8 recommendations.
+- Return up to 14 verified structured findings, each with exactly two distinct correction approaches.
 - approved must be false.
 - evidence_coverage must be Complete, Partial, or Insufficient.
 
@@ -596,24 +686,23 @@ Return one new, complete JSON data object matching ReviewOutput.
             elif (
                 schema.__name__ == "ReviewOutput"
                 and (
-                    "at most 8" in last_error.lower()
+                    "at most 14" in last_error.lower()
                     or "too_long" in last_error.lower()
                 )
             ):
                 correction = f"""
 YOUR PREVIOUS REVIEW EXCEEDED THE REVIEW OUTPUT LIST LIMIT.
 
-The ReviewOutput schema permits at most 8 issues and at most 8
-recommendations.
+The ReviewOutput schema permits up to 14 structured findings.
 
 Correct the response as follows:
 - Reassess the complete supplied evidence.
-- Return no more than 8 distinct, material, evidence-supported issues.
-- Prioritize the most consequential findings.
+- Return up to 14 distinct, material, evidence-supported structured findings.
+- Prioritize the most consequential verified findings without inventing findings.
 - Do not merge unrelated findings merely to reduce the list.
-- Do not omit a critical finding in favor of a minor one.
-- Return no more than 8 recommendations.
-- Tie each recommendation to a real finding or evidenced improvement.
+- Do not omit a critical verified finding in favor of a minor one.
+- Do not create separate recommendations; include exactly two distinct correction approaches in each finding.
+- Tie both correction approaches to the specific evidence-supported finding.
 - Do not invent findings, evidence, or positive scores.
 - Preserve all six scoring categories and their existing numeric limits.
 - Do not calculate or return a total score.
@@ -666,6 +755,44 @@ Previous validation error:
 {last_error}
 
 Return a NEW complete JSON DATA OBJECT matching the required schema.
+"""
+            elif schema.__name__ == "ArchitectureOutput":
+                correction = f"""
+YOUR PREVIOUS ARCHITECTURE RESPONSE FAILED VALIDATION.
+
+Correct the exact validation errors below. Reassess the complete source
+requirements and return a NEW, complete ArchitectureOutput JSON object.
+
+COMPLETE SOURCE REQUIREMENTS AND REVISION FEEDBACK:
+{instructions}
+
+REVISION FEEDBACK:
+{revision_feedback or "No previous review feedback."}
+
+EXACT VALIDATION ERROR:
+{last_error}
+
+ARCHITECTURE QUALITY REQUIREMENTS:
+- Provide a substantive solution overview.
+- Every component must have a meaningful name, responsibility,
+  technology, and rationale.
+- Explain what each component actually does in this RFP solution.
+- Describe relevant processing, inputs, outputs, interfaces, and
+  relationships where appropriate.
+- Map only requirement IDs genuinely addressed by that component.
+- Distinguish source requirements from proposed design decisions.
+- Do not invent requirements, implementation evidence, or confirmed
+  deployments.
+- Do not create placeholder components or use a traceability register
+  as an implementation component.
+- Do not add RAG, cloud services, integrations, or other technologies
+  unless justified by the supplied requirements.
+- Do not replace missing information with generic placeholder text.
+- Preserve valid existing design decisions and correct only what needs
+  improvement.
+
+Return every required field in the ArchitectureOutput schema.
+Return JSON only, without Markdown or commentary.
 """
             else:
                 correction = f"""
@@ -772,6 +899,53 @@ Before responding, check every risk object against all seven required fields.
 Return JSON only. No Markdown fences, commentary, or schema definitions.
 """
 
+        critic_retry_contract = """
+NON-NEGOTIABLE INDEPENDENT REVIEW CONTRACT — APPLIES TO EVERY RETRY:
+
+SOURCE AND EVIDENCE:
+- The original RFP is authoritative for client requirements.
+- Client requirements exist only in REQUIREMENTS.requirements.
+- Implementation components exist only in ARCHITECTURE.components.
+- Risks exist only in RISKS.risks.
+- A traceability register is an index, never an implementation component.
+- Verify actual component responsibilities against requirement meaning.
+- A requirement ID or component name alone is not implementation evidence.
+- Never infer requirement meaning from an ID or heading.
+- Never invent requirements, quotations, evidence, components, risks,
+  technologies, implementation claims, or positive scores.
+
+REVIEW ACCURACY:
+- Do not penalize the solution for capabilities the RFP does not request.
+- Distinguish absent evidence from incomplete evidence.
+- Distinguish proposed design from deployed or tested implementation.
+- A component that exists must not be described as absent.
+- Do not turn an unsupported suspicion into a confirmed defect.
+- Assess assumptions and unresolved decisions using supplied evidence.
+- Do not repeat the same gap under multiple categories.
+
+FINDINGS:
+- Return only distinct, verified, source-grounded findings.
+- Each finding must identify the actual source record and exact excerpt.
+- Explain the observed gap and its practical consequence.
+- Provide exactly two distinct, relevant correction approaches.
+- Do not invent findings to reach the maximum of 14.
+- Use structured findings only; do not create separate issues or recommendations.
+
+EVIDENCE COVERAGE:
+- Complete means sufficient traceable evidence exists to assess the solution.
+- Partial means relevant evidence exists but important details are incomplete.
+- Insufficient means the supplied material does not permit reliable review.
+
+SCORING AND APPROVAL:
+- Apply all six existing scoring categories and their unchanged maximums.
+- Assess every category independently using actual supplied evidence.
+- Award partial credit when supported; do not inflate or suppress scores.
+- Do not use zero as a default.
+- Do not calculate a total score.
+- Python calculates the total and determines approval.
+- Return approved=false.
+- Preserve the exact ReviewOutput schema and fixed enum values.
+"""
         # Null or non-integer critic scores receive a focused retry.
         # The complete source and solution evidence remains in instructions.
         null_score_error = (
@@ -788,6 +962,8 @@ Return JSON only. No Markdown fences, commentary, or schema definitions.
 
         if null_score_error:
             prompt = f"""
+{critic_retry_contract}
+
 INDEPENDENT RFP SOLUTION REVIEW — INVALID SCORE RECOVERY
 
 The previous response contained null or invalid numeric score values.
@@ -815,7 +991,7 @@ SCORING RULES:
 - Do not calculate or return a total score.
 - Python calculates the total and determines approval.
 - Preserve genuine findings.
-- Return no more than 8 issues and 8 recommendations.
+- Return up to 14 verified structured findings, each with exactly two distinct correction approaches.
 - Set approved to false.
 - evidence_coverage must be Complete, Partial, or Insufficient.
 
@@ -841,6 +1017,8 @@ Return JSON only, without Markdown or commentary.
             and "all-zero score breakdown" in last_error.lower()
         ):
             prompt = f"""
+{critic_retry_contract}
+
 INDEPENDENT RFP SOLUTION REVIEW — SCORING RETRY
 
 The previous reviewer response assigned zero to all six categories.
@@ -849,6 +1027,12 @@ unless the evidence genuinely provides no basis for any score.
 
 COMPLETE SOURCE AND SOLUTION EVIDENCE:
 {instructions}
+
+PREVIOUS REVIEWER RESPONSE — REASSESS, DO NOT COPY:
+{last_response if last_response is not None else 'No previous response captured.'}
+
+Identify why the previous scores were unsupported. Reassess each category
+from the supplied evidence. Do not copy previous scores or findings.
 
 ASSESS EACH CATEGORY INDEPENDENTLY:
 1. requirements_coverage: 0 to 25.
@@ -901,7 +1085,7 @@ Before returning JSON, independently check:
 - Do not copy one category's score into another.
 - Use integers within the exact limits above.
 - Python calculates the total score and determines approval.
-- Return no more than 8 issues and 8 recommendations.
+- Return up to 14 verified structured findings, each with exactly two distinct correction approaches.
 - Set approved to false.
 - evidence_coverage must be Complete, Partial, or Insufficient.
 
@@ -918,8 +1102,75 @@ Return one complete JSON data object matching ReviewOutput.
 Return JSON only. Do not return a schema, Markdown, or explanation.
 """
 
+
+            # Keep the complete supplied evidence and vary the reasoning task.
+            if attempt == 2:
+                prompt += """
+
+RETRY STRATEGY — CATEGORY-BY-CATEGORY EVIDENCE MAPPING
+Do not begin by assigning scores. For each of the six categories, locate
+specific evidence in the supplied source and solution. Compare actual RFP
+requirements with proposed solution content; distinguish source requirements
+from solution commitments. Consider proposed design evidence valid even when
+not yet deployed. Do not turn missing evidence into a fabricated defect list.
+Only report an issue when a specific omission, contradiction, or weakness is
+actually supported by the supplied material. Then assign each category's
+integer score independently within its stated maximum.
+"""
+            elif attempt == 3:
+                prompt += """
+
+RETRY STRATEGY — INDEPENDENT CROSS-SECTION AUDIT
+Perform a fresh audit rather than repeating the previous scoring narrative.
+Check the supplied material separately for: (1) requirement-to-solution
+coverage, (2) traceable implementation evidence, (3) architecture components
+and responsibilities, (4) risks and mitigations, (5) contradictions across
+sections, and (6) explicit assumptions versus established facts. For every
+category, identify what is present and what is genuinely missing before
+scoring. A score of zero requires the absence of any relevant supporting
+evidence for that category. Do not create generic issues from category names,
+repeat the RFP requirements as solution defects, or invent components,
+controls, risks, or implementation details. Return only evidence-grounded
+findings and independently calibrated category scores.
+"""
+
+        response = None
+        language_name = (
+            "French" if str(output_language).strip().lower()
+            in {"fr", "français", "french"} else "English"
+        )
+        prompt += f"""
+
+OUTPUT LANGUAGE REQUIREMENT:
+Write all human-readable narrative values in {language_name}.
+Keep JSON property names, schema keys, fixed enum values, identifiers,
+technical names, and required evidence markers unchanged.
+Preserve exact quotations from the original RFP in their original language.
+Do not translate or alter values required by the JSON schema.
+Return valid JSON matching the existing schema.
+"""
+        _write_agent_trace(
+            trace_dir,
+            f"reviewer_attempt_{attempt}_prompt.txt",
+            prompt,
+        )
         try:
-            response = generate_response(prompt)
+            if schema.__name__ == "ReviewOutput":
+                # Constrain reviewer generation with its actual Pydantic contract.
+                response = generate_response(
+                    prompt,
+                    response_format=schema.model_json_schema(),
+                )
+            else:
+                response = generate_response(prompt)
+
+            if schema.__name__ == "ReviewOutput" and response is not None:
+                _write_agent_trace(
+                    trace_dir,
+                    f"reviewer_attempt_{attempt}_raw_response.txt",
+                    response,
+                )
+
             result = parse_json_response(response, schema)
 
             if schema.__name__ == "ReviewOutput":
@@ -931,9 +1182,32 @@ Return JSON only. Do not return a schema, Markdown, or explanation.
                         "Re-evaluate each category using the supplied evidence."
                     )
 
+            _write_agent_trace(
+                trace_dir,
+                f"reviewer_attempt_{attempt}_outcome.txt",
+                f"status=success\nprompt_chars={len(prompt)}\n"
+                f"response_chars={len(response or '')}\n",
+            )
             return result
         except (ValueError, TypeError, KeyError) as exc:
             last_error = str(exc)
+            _write_agent_trace(
+                trace_dir,
+                f"reviewer_attempt_{attempt}_validation_error.txt",
+                last_error,
+            )
+            _write_agent_trace(
+                trace_dir,
+                f"reviewer_attempt_{attempt}_outcome.txt",
+                f"status=validation_error\nprompt_chars={len(prompt)}\n"
+                f"response_chars={len(response or '')}\n",
+            )
+            if (
+                schema.__name__ == "ReviewOutput"
+                and "all-zero score breakdown" in last_error.lower()
+                and response is not None
+            ):
+                last_response = response
             print(
                 f"  Agent output validation attempt "
                 f"{attempt}/{max_attempts} failed: {last_error[:350]}"

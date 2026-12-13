@@ -48,19 +48,24 @@ def _build_ollama_timeout() -> httpx.Timeout:
     )
 
 
-def get_llm() -> ChatOllama:
+def get_llm(response_format: str | dict = "json") -> ChatOllama:
+    """Build the local model client with JSON or a supplied JSON Schema."""
+
     return ChatOllama(
         model=OLLAMA_MODEL,
         base_url=OLLAMA_BASE_URL,
         temperature=LLM_TEMPERATURE,
         num_predict=LLM_MAX_TOKENS,
         num_ctx=OLLAMA_NUM_CTX,
-        format="json",
+        format=response_format,
         client_kwargs={"timeout": _build_ollama_timeout()},
     )
 
 
-def generate_response(prompt: str) -> str:
+def generate_response(
+    prompt: str,
+    response_format: str | dict = "json",
+) -> str:
     if not prompt or not prompt.strip():
         raise ValueError("Prompt cannot be empty.")
 
@@ -69,7 +74,12 @@ def generate_response(prompt: str) -> str:
     recorded = False
 
     try:
-        response = get_llm().invoke(prompt)
+        # Preserve the existing default call path for all ordinary JSON agents.
+        # Schema dictionaries are used only when a caller explicitly supplies one.
+        if isinstance(response_format, dict):
+            response = get_llm(response_format=response_format).invoke(prompt)
+        else:
+            response = get_llm().invoke(prompt)
         latency_ms = (time.perf_counter() - started) * 1000
 
         content = response.content

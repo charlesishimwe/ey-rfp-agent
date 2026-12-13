@@ -33,7 +33,10 @@ assumptions_transparency: integer from 0 to 5
 Return one valid JSON object only.
 Include all six scoring categories with evidence-based integer scores.
 Do not calculate a total score.
-Use no more than 8 distinct issues and 8 recommendations.
+Return up to 14 distinct, verified structured findings.
+Each finding must contain exactly two distinct correction approaches.
+Do not invent findings to reach 14; return fewer when fewer are verified.
+Use findings only; do not create separate issues or recommendations.
 approved must be false.
 evidence_coverage must be Complete, Partial, or Insufficient.
 

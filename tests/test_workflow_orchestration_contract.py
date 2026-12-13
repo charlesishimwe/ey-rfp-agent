@@ -45,7 +45,7 @@ def review_result(approved):
         "score": 90 if approved else 60,
         "issues": [] if approved else ["Missing evidence"],
         "recommendations": [] if approved else ["Improve traceability"],
-        "evidence_coverage": "Test evidence",
+        "evidence_coverage": "Complete" if approved else "Partial",
     })
 
 
@@ -68,7 +68,7 @@ def patch_validation(monkeypatch):
     monkeypatch.setattr(
         workflow,
         "reconcile_verified_review_findings",
-        lambda review, source, architecture, risks: review,
+        lambda review, source, architecture, risks, requirements=None: review,
     )
 
 
@@ -132,8 +132,10 @@ def test_rejected_review_repeats_agents_in_order_and_then_approves(
     ]
     assert calls[0][1] == ""
     assert calls[1][1] == ""
-    assert "Reviewer issues" in calls[4][1]
+    assert "Structured reviewer findings and linked correction approaches:" in calls[4][1]
+    assert "legacy_issues" in calls[4][1]
     assert "Missing evidence" in calls[4][1]
+    assert "legacy_recommendations" in calls[4][1]
     assert "Improve traceability" in calls[4][1]
     assert "Missing evidence" in calls[5][1]
     assert calls[2][1] == ""

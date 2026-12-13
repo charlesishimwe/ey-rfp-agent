@@ -38,8 +38,39 @@ For each material assumption, state its rationale, owner, impact and
 validation approach. Do not describe proposed provider controls as client
 assumptions. Do not repeat requirements as assumptions.
 
+RFP-SPECIFIC OPEN DECISION REGISTER:
+The source RFP does not specify every operational or implementation detail.
+Evaluate the following as candidate dependencies, not as established client
+facts. Record an item only when the proposed solution materially depends on it:
+- Identity provider, user provisioning and access-policy approval.
+- Approved-document formats, document ownership and update/approval workflow.
+- Human-escalation destination, routing channel and responsible team.
+- Client-approved business criteria, categories and representative examples
+  that determine which questions require human escalation, but only when a
+  validated source requirement explicitly requires that capability.
+  The source may require identification without defining the escalation
+  policy. Treat undefined criteria as a client-owned decision; validate them
+  with the client during requirements validation or acceptance testing.
+  Do not invent criteria or imply that an external support-system integration
+  is required.
+- Measurable response-time target and workload/concurrency expectations.
+- Expected user, document and query volumes for scalability planning.
+- Data classification, retention/deletion periods and applicable residency rules.
+- Hosting constraints, deployment environment and recovery objectives.
+- Specific external support-system interfaces, but only if the design proposes
+  an integration beyond the RFP's stated API-integration expectation.
+
+For each applicable item, state the unresolved question, why the design depends
+on it, owner (client/provider/joint), impact if unresolved, and validation
+milestone. Do not invent answers, client systems, policies, numerical targets
+or commitments. Provider-selectable implementation details remain proposals,
+not client assumptions. Do not mark an entire component pending_confirmation
+when only one subordinate decision is unresolved; use proposed status and
+document the specific dependency unless the component itself cannot be
+selected without confirmation.
+
 TRACEABILITY AND EVIDENCE:
-Every architecture component must contain all eight fields:
+Every architecture component must contain all nine schema fields:
 - name
 - responsibility
 - technology
@@ -48,6 +79,7 @@ Every architecture component must contain all eight fields:
 - decision_status
 - implementation_evidence
 - assumptions
+- source_requirement_evidence
 
 Use only IDs in the validated requirements.
 Use decision_status "required" for a capability explicitly required by
@@ -157,6 +189,88 @@ Before returning the architecture:
 - Remove unrelated mappings.
 - Improve vague component responsibilities.
 - Preserve genuine unresolved decisions as assumptions.
-- Ensure all eight required component fields are present.
+- Ensure all nine required component fields are present, including source_requirement_evidence.
+
+Return one valid ArchitectureOutput JSON object.
+
+SOURCE-DRIVEN DESIGN COMPLETENESS CONTRACT:
+
+Apply the following design standards to the actual validated requirements.
+There is no fixed requirement count, fixed requirement-ID meaning, or
+predefined customer-support requirement mapping.
+
+REQUIREMENT-BY-REQUIREMENT DESIGN:
+- Read every validated requirement ID and its complete source description.
+- Identify the capability, constraint or outcome actually requested.
+- Describe a substantive implementation approach for each requirement.
+- Map a requirement only to components whose described behavior genuinely
+  implements or contributes to satisfying that requirement.
+- A component may address multiple requirements when its responsibilities
+  justify those mappings.
+- Multiple components may contribute to one requirement where appropriate.
+- Do not create one component per requirement merely to increase coverage.
+- Do not treat a requirement ID, generic technology label, assumption,
+  implementation phase, trade-off or traceability register as implementation.
+- If a requirement cannot be addressed defensibly, leave the gap explicit.
+- Never invent requirement IDs, source evidence, client decisions or mappings.
+
+CONDITIONAL CAPABILITY GUIDANCE:
+- If a source requirement explicitly requires a browser interface, describe
+  the browser interaction, request validation, response display and API
+  boundary.
+- If a source requirement explicitly requires document ingestion, describe
+  source approval, file validation, parsing, extraction, metadata, indexing,
+  update and removal as applicable.
+- If a source requirement explicitly requires retrieval, distinguish
+  query-time retrieval from ingestion and explain authorization filtering.
+- If a source requirement explicitly requires grounded answers, explain how
+  source passages inform generation, how references are returned, and how
+  insufficient or conflicting evidence is handled.
+- If a source requirement explicitly requires human escalation, describe
+  escalation detection and the human-review handoff boundary. Do not invent
+  categories, thresholds, destinations or external integrations. Record
+  undefined client-owned criteria as assumptions only when the design
+  materially depends on them.
+- If a source requirement explicitly requires authentication or authorization,
+  describe identity verification, permission enforcement, least privilege
+  and relevant data-access controls.
+- If a source requirement explicitly specifies performance, availability,
+  capacity, security, privacy, accessibility, auditability or recovery,
+  explain the corresponding design and verification approach.
+- These examples are conditional guidance, not a fixed list of requirements.
+  Follow the actual source descriptions when they differ.
+
+COMPONENT DESIGN STANDARD:
+For each implementation component, describe meaningful responsibilities,
+inputs, processing, outputs, interfaces, dependencies and failure behavior.
+Select a coherent, proportionate technology approach and explain its rationale.
+Do not add unnecessary components or infrastructure.
+
+TRACEABILITY AND EVIDENCE:
+- Use only IDs present in the validated requirements.
+- Check every component-to-requirement mapping for semantic accuracy.
+- Check every requirement for a genuine implementation approach.
+- Remove unrelated mappings.
+- For every mapped requirement, provide its exact source description or a
+  faithful, specific excerpt in source_requirement_evidence.
+- Keep source_requirement_evidence separate from implementation_evidence.
+- Implementation evidence must describe the proposed mechanism and possible
+  verification; it must not claim that a proposal is deployed or tested.
+- Include all nine component schema fields:
+  name, responsibility, technology, rationale, requirement_ids,
+  decision_status, implementation_evidence, assumptions and
+  source_requirement_evidence.
+
+OPERATIONAL DESIGN:
+Explain the end-to-end request, processing, data and failure flows relevant
+to the actual requirements. Implementation phases must identify meaningful
+delivery and verification work. Design trade-offs must describe real
+alternatives, consequences and the reason for the proposed choice.
+
+FINAL COVERAGE AUDIT:
+Before returning the architecture, review every validated requirement
+individually against the proposed component responsibilities. Do not infer
+meaning from numbering or prefixes. Do not conceal gaps with a register,
+placeholder component, unsupported claim or fabricated mapping.
 
 Return one valid ArchitectureOutput JSON object.

@@ -31,15 +31,30 @@ def test_review_instructions_define_authoritative_evidence_boundaries(monkeypatc
         requirements={
             "requirements": [
                 {"requirement_id": "FR-01", "description": "Bilingual interface"}
-            ]
+            ],
+            "assumptions": [],
         },
         architecture={
-            "components": [{"name": "Chat Service"}],
+            "components": [{
+                "name": "Chat Service",
+                "decision_status": "pending_confirmation",
+                "assumptions": [
+                    "Client must confirm the identity provider; "
+                    "client-owned; validate during discovery."
+                ],
+            }],
             "implementation_phases": ["Design"],
             "design_tradeoffs": ["Speed versus accuracy"],
         },
         risks={
-            "risks": [{"risk_id": "RISK-001", "description": "Data quality"}]
+            "risks": [{
+                "risk_id": "RISK-001",
+                "description": "Data quality",
+                "evidence_or_assumption": (
+                    "Professional assessment: source data quality "
+                    "must be validated with the client."
+                ),
+            }]
         },
     )
 
@@ -54,7 +69,32 @@ def test_review_instructions_define_authoritative_evidence_boundaries(monkeypatc
     assert "traceability register" in instructions
     assert "implementation_phases" in instructions
     assert "design_tradeoffs" in instructions
-    assert "prioritize the 8 most material" in instructions
-    assert "no more than 8 distinct issues" in instructions
+    assert "up to 14 distinct, verified structured findings" in instructions
+    assert "exactly two distinct correction_approaches" in instructions
+    assert "Do not invent findings to reach 14" in instructions
+    assert "Do not create separate issues or recommendations. Use findings only." in instructions
     assert "Python independently determines approval" in instructions
     assert "Do not invent findings, evidence, or positive scores" in instructions
+
+    # Assumptions transparency must be evaluated from all three evidence sources.
+    assert "REQUIREMENTS.assumptions" in instructions
+    assert "ARCHITECTURE.components[].assumptions" in instructions
+    assert "decision_status" in instructions
+    assert "RISKS.risks[].evidence_or_assumption" in instructions
+
+    # The actual supplied evidence must reach the reviewer, not just the labels.
+    assert '"assumptions":[]' in instructions
+    assert '"decision_status":"pending_confirmation"' in instructions
+    assert "Client must confirm the identity provider" in instructions
+    assert "Professional assessment: source data quality" in instructions
+
+    # The category-specific calibration must be present and evidence-based.
+    assert "ASSUMPTIONS TRANSPARENCY — SPECIFIC 0–5 RUBRIC" in instructions
+    assert "5 — EXCELLENT" in instructions
+    assert "4 — STRONG" in instructions
+    assert "3 — MODERATE" in instructions
+    assert "2 — LIMITED" in instructions
+    assert "1 — VERY LIMITED" in instructions
+    assert "0 — NO EVIDENCE" in instructions
+    assert "Do not deduct points merely because the RFP itself states no assumptions" in instructions
+    assert "Do not award 5 merely because assumptions lists exist or are non-empty" in instructions

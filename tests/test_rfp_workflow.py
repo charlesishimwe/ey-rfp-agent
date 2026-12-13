@@ -37,7 +37,7 @@ def fake_review(approved):
         "score": 90 if approved else 60,
         "issues": [] if approved else ["Missing evidence"],
         "recommendations": [] if approved else ["Improve traceability"],
-        "evidence_coverage": "Test coverage",
+        "evidence_coverage": "Complete" if approved else "Partial",
     })
 
 

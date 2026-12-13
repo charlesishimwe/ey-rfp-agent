@@ -48,6 +48,10 @@ if css_path.exists():
 LANG = st.sidebar.selectbox("Interface language / Langue", ["English", "Français"])
 FR = LANG == "Français"
 
+def ui(en: str, fr: str) -> str:
+    """Return interface text in the selected language."""
+    return fr if FR else en
+
 T = {
     "nav": [
         "Mission Control",
@@ -122,8 +126,21 @@ def find_key_recursive(obj: Any, keys: tuple[str, ...]):
 
 def display_status(value: Any) -> str:
     if value is None:
-        return "Available"
-    return str(value).replace("_", " ").title()
+        return ui("Available", "Disponible")
+    status = str(value).replace("_", " ").title()
+    translations = {
+        "Ready": "Prêt",
+        "Needs Review": "À vérifier",
+        "Completed": "Terminé",
+        "Complete": "Terminé",
+        "Failed": "Échec",
+        "Pending": "En attente",
+        "Running": "En cours",
+        "Processing": "En traitement",
+        "Available": "Disponible",
+        "Report Generated": "Rapport généré",
+    }
+    return translations.get(status, status) if FR else status
 
 def report_files(batch_dir: Path) -> list[Path]:
     if not batch_dir.exists():
@@ -206,11 +223,11 @@ def hero():
           <h1>{title}</h1>
           <p style="font-size:1.08rem;color:#C4C4CD">{subtitle}</p>
           <p>{description}</p>
-          <span class="rp-chip">Multi-agent AI</span>
-          <span class="rp-chip">Local Ollama inference</span>
+          <span class="rp-chip">{ui("Multi-agent AI", "IA multi-agents")}</span>
+          <span class="rp-chip">{ui("Local Ollama inference", "Inférence locale avec Ollama")}</span>
           <span class="rp-chip">PDF + TXT</span>
-          <span class="rp-chip">Batch analysis</span>
-          <span class="rp-chip">Evaluation & observability</span>
+          <span class="rp-chip">{ui("Batch analysis", "Analyse par lots")}</span>
+          <span class="rp-chip">{ui("Evaluation & observability", "Évaluation et observabilité")}</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -226,10 +243,34 @@ def metric_card(label: str, value: Any, delta: str | None = None):
 
 def show_agent_architecture():
     agents = [
-        ("01 · Requirements Analyst", "Extracts functional and non-functional requirements, IDs and traceability."),
-        ("02 · Solution Architect", "Transforms requirements into a structured solution architecture."),
-        ("03 · Risk Analyst", "Identifies delivery, security, operational and implementation risks."),
-        ("04 · Critic & Reviewer", "Reviews completeness, consistency and areas requiring revision."),
+        (
+            ui("01 · Requirements Analyst", "01 · Analyste des exigences"),
+            ui(
+                "Extracts functional and non-functional requirements, IDs and traceability.",
+                "Extrait les exigences fonctionnelles et non fonctionnelles, leurs identifiants et leur traçabilité.",
+            ),
+        ),
+        (
+            ui("02 · Solution Architect", "02 · Architecte de solutions"),
+            ui(
+                "Transforms requirements into a structured solution architecture.",
+                "Transforme les exigences en une architecture de solution structurée.",
+            ),
+        ),
+        (
+            ui("03 · Risk Analyst", "03 · Analyste des risques"),
+            ui(
+                "Identifies delivery, security, operational and implementation risks.",
+                "Identifie les risques liés à la livraison, à la sécurité, aux opérations et à la mise en œuvre.",
+            ),
+        ),
+        (
+            ui("04 · Critic & Reviewer", "04 · Critique et réviseur"),
+            ui(
+                "Reviews completeness, consistency and areas requiring revision.",
+                "Vérifie l’exhaustivité, la cohérence et les éléments nécessitant une révision.",
+            ),
+        ),
     ]
     cols = st.columns(4)
     for col, (name, description) in zip(cols, agents):
@@ -238,7 +279,7 @@ def show_agent_architecture():
                 f'<div class="rp-agent"><strong>{name}</strong><span>{description}</span></div>',
                 unsafe_allow_html=True,
             )
-    st.caption("Workflow view: four configured agents. This is an architecture overview, not a live trace of each agent.")
+    st.caption(ui("Workflow view: four configured agents. This is an architecture overview, not a live trace of each agent.", "Vue du flux : quatre agents configurés. Il s’agit d’un aperçu de l’architecture, et non d’une trace en direct de chaque agent."))
 
 def overview_page():
     hero()
@@ -257,7 +298,7 @@ def overview_page():
     with cols[1]: metric_card("Completed", completed)
     with cols[2]: metric_card("Failed", failed)
     with cols[3]: metric_card("Average reviewer score", f"{average:.1f}/100" if isinstance(average, (int, float)) else "—")
-    st.caption(f"Latest batch: `{batch_id or 'No batch run yet'}` · Pending: {pending}")
+    st.caption(fui("Latest batch", "Dernier lot") + f": `{batch_id or ('Aucun lot exécuté' if FR else 'No batch run yet')}` · " + ui("Pending", "En attente") + f": {pending}")
     section("The four-agent intelligence pipeline" if not FR else "Pipeline d'intelligence à quatre agents")
     show_agent_architecture()
     section("Latest batch snapshot" if not FR else "Aperçu du dernier lot")
@@ -361,10 +402,8 @@ def workspace_page():
     hero()
     section(T["workspace_fr"] if FR else T["workspace"])
     st.markdown(
-        '<div class="rp-card"><h3>Secure, controlled document workflow</h3>'
-        '<p>Upload PDF or TXT RFP files. Each document is processed independently '
-        'and receives its own output directory. A failed document should not '
-        'prevent other documents from completing.</p></div>',
+        f'<div class="rp-card"><h3>{ui("Secure, controlled document workflow", "Flux documentaire sécurisé et contrôlé")}</h3>'
+        f'<p>{ui("Upload PDF or TXT RFP files. Each document is processed independently and receives its own output directory. A failed document should not prevent other documents from completing.", "Téléversez des appels d’offres au format PDF ou TXT. Chaque document est traité indépendamment et reçoit son propre dossier de sortie. L’échec d’un document ne devrait pas empêcher le traitement des autres.")}</p></div>',
         unsafe_allow_html=True,
     )
 
@@ -372,7 +411,7 @@ def workspace_page():
         T["upload_fr"] if FR else T["upload"],
         type=["pdf", "txt"],
         accept_multiple_files=True,
-        help="PDF and TXT · 20 MB maximum per file",
+        help=ui("PDF and TXT · 20 MB maximum per file", "PDF et TXT · 20 Mo maximum par fichier"),
         key="rfpilot_uploads",
     )
 
@@ -380,16 +419,22 @@ def workspace_page():
     invalid = []
     for upload in uploads or []:
         if upload.size > MAX_BYTES:
-            invalid.append(f"{upload.name}: exceeds 20 MB")
+            invalid.append(
+                f"{upload.name}: {ui('exceeds 20 MB', 'dépasse 20 Mo')}"
+            )
         elif Path(upload.name).suffix.lower() not in (".pdf", ".txt"):
-            invalid.append(f"{upload.name}: unsupported file type")
+            invalid.append(
+                f"{upload.name}: {ui('unsupported file type', 'type de fichier non pris en charge')}"
+            )
         else:
             valid.append(upload)
 
     if valid:
         st.success(
-            f"{len(valid)} document(s) received. Preliminary feedback is "
-            "generated locally before the full AI analysis."
+            ui(
+                f"{len(valid)} document(s) received. Preliminary feedback is generated locally before the full AI analysis.",
+                f"{len(valid)} document(s) reçu(s). Une évaluation préliminaire est générée localement avant l’analyse complète par IA.",
+            )
         )
 
         st.dataframe(
@@ -405,12 +450,12 @@ def workspace_page():
             hide_index=True,
         )
 
-        st.markdown("### Instant preliminary feedback")
+        st.markdown(ui("### Instant preliminary feedback", "### Évaluation préliminaire instantanée"))
         st.caption(
-            "This is a rapid preliminary screening, not the full AI reviewer "
-            "assessment. TXT files are screened for common RFP signals. PDF "
-            "screening checks the file signature only; text extraction is "
-            "deferred to the full analysis."
+            ui(
+                "This is a rapid preliminary screening, not the full AI reviewer assessment. TXT files are screened for common RFP signals. PDF screening checks the file signature only; text extraction is deferred to the full analysis.",
+                "Il s’agit d’un examen préliminaire rapide, et non de l’évaluation complète du réviseur IA. Les fichiers TXT sont vérifiés pour repérer des indices courants d’appel d’offres. Pour les PDF, seul le début du fichier est vérifié; l’extraction du texte est reportée à l’analyse complète.",
+            )
         )
 
         if "rfpilot_preliminary_cache" not in st.session_state:
@@ -436,41 +481,47 @@ def workspace_page():
                 cache[digest] = assessment
 
             except Exception:
-                with st.spinner(f"Refreshing assessment for {upload.name}..."):
+                with st.spinner(
+                    ui(
+                        f"Refreshing assessment for {upload.name}...",
+                        f"Actualisation de l’évaluation de {upload.name}...",
+                    )
+                ):
                     assessment = preliminary_upload_assessment(upload)
                     cache[digest] = assessment
             with st.expander(
                 f"{'✓' if assessment['readable'] else '⚠'} "
-                f"{upload.name} — Preliminary assessment",
+                f"{upload.name} — {ui('Preliminary assessment', 'Évaluation préliminaire')}",
                 expanded=True,
             ):
                 cols = st.columns(4)
-                cols[0].metric("Format recognized", "Yes" if assessment.get("readable", 0) else "No")
-                cols[1].metric("Pages in file", assessment.get("pages_checked", 0))
-                cols[2].metric("Characters checked", f"{assessment['characters_checked']:,}")
-                cols[3].metric("Screening time", f"{assessment['elapsed_seconds'] or 0:.2f}s")
+                cols[0].metric(ui("Format recognized", "Format reconnu"), ui("Yes", "Oui") if assessment.get("readable", 0) else ui("No", "Non"))
+                cols[1].metric(ui("Pages in file", "Pages dans le fichier"), assessment.get("pages_checked", 0))
+                cols[2].metric(ui("Characters checked", "Caractères vérifiés"), f"{assessment['characters_checked']:,}")
+                cols[3].metric(ui("Screening time", "Durée de l’examen"), f"{assessment['elapsed_seconds'] or 0:.2f}s")
 
                 signal_cols = st.columns(4)
-                signal_cols[0].metric("Requirement signals", assessment.get("requirements_signals", 0))
-                signal_cols[1].metric("Deadline signals", assessment.get("deadline_signals", 0))
-                signal_cols[2].metric("Security signals", assessment.get("security_signals", 0))
-                signal_cols[3].metric("Evaluation signals", assessment.get("evaluation_signals", 0))
+                signal_cols[0].metric(ui("Requirement signals", "Indices d’exigences"), assessment.get("requirements_signals", 0))
+                signal_cols[1].metric(ui("Deadline signals", "Indices d’échéances"), assessment.get("deadline_signals", 0))
+                signal_cols[2].metric(ui("Security signals", "Indices de sécurité"), assessment.get("security_signals", 0))
+                signal_cols[3].metric(ui("Evaluation signals", "Indices d’évaluation"), assessment.get("evaluation_signals", 0))
 
                 if assessment.get("findings", 0):
-                    st.markdown("**Detected signals**")
+                    st.markdown(ui("**Detected signals**", "**Indices détectés**"))
                     for finding in assessment.get("findings", 0):
                         st.write(f"• {finding}")
 
                 if assessment.get("warnings", 0):
-                    st.markdown("**Items to review**")
+                    st.markdown(ui("**Items to review**", "**Éléments à vérifier**"))
                     for warning in assessment.get("warnings", 0):
                         st.warning(warning)
 
                 if assessment.get("readable", 0):
                     st.info(
-                        "Next: run the full multi-agent analysis to identify "
-                        "individual requirements, architecture options, risks "
-                        "and reviewer recommendations."
+                        ui(
+                            "Next: run the full multi-agent analysis to identify individual requirements, architecture options, risks and reviewer recommendations.",
+                            "Étape suivante : lancez l’analyse complète multi-agents pour identifier les exigences individuelles, les options d’architecture, les risques et les recommandations du réviseur.",
+                        )
                     )
 
     for problem in invalid:
@@ -501,8 +552,8 @@ def workspace_page():
             paths.append(str(target))
 
         st.session_state["latest_batch_id"] = batch_id
-        progress = st.progress(0, text="Preparing full AI analysis...")
-        status_box = st.status("Running full RFP analysis...", expanded=True)
+        progress = st.progress(0, text=ui("Preparing full AI analysis...", "Préparation de l’analyse complète par IA..."))
+        status_box = st.status(ui("Running full RFP analysis...", "Analyse complète de l’appel d’offres en cours..."), expanded=True)
         status_text = st.empty()
         total = len(paths)
         count = {"value": 0}
@@ -530,30 +581,32 @@ def workspace_page():
             else:
                 result = run_multi_rfp(paths, str(batch_dir))
 
-            progress.progress(100, text="Full analysis finished.")
+            progress.progress(100, text=ui("Full analysis finished.", "Analyse complète terminée."))
             status_box.update(
-                label="Full analysis finished",
+                label=ui("Full analysis finished", "Analyse complète terminée"),
                 state="complete",
                 expanded=False,
             )
             st.session_state["latest_batch_summary"] = result
             logger.info("Batch %s finished: %s", batch_id, result)
-            st.success(f"Analysis run finished. Batch ID: {batch_id}")
+            st.success(f"{ui('Analysis run finished. Batch ID', 'Analyse terminée. Identifiant du lot')}: {batch_id}")
             st.json(result, expanded=False)
             st.rerun()
 
         except Exception as exc:
             status_box.update(
-                label="Batch processing encountered an error",
+                label=ui("Batch processing encountered an error", "Une erreur est survenue pendant le traitement du lot"),
                 state="error",
                 expanded=True,
             )
             logger.exception("Batch %s failed", batch_id)
-            st.error(f"Analysis failed: {exc}")
+            st.error(f"{ui('Analysis failed', 'Échec de l’analyse')}: {exc}")
             st.exception(exc)
             st.info(
-                "Any reports already written to this batch directory have "
-                "been preserved."
+                ui(
+                    "Any reports already written to this batch directory have been preserved.",
+                    "Les rapports déjà enregistrés dans le dossier de ce lot ont été conservés.",
+                )
             )
 
     elif not valid:
@@ -561,7 +614,7 @@ def workspace_page():
 
 def portfolio_page():
     hero()
-    section("RFP portfolio comparison" if not FR else "Comparaison du portefeuille RFP")
+    section(ui("RFP portfolio comparison", "Comparaison du portefeuille RFP"))
     batch_id = st.session_state.get("latest_batch_id")
     if not batch_id:
         st.info("Run an analysis in RFP Workspace to populate the portfolio." if not FR else "Lancez une analyse dans Espace RFP pour alimenter le portefeuille.")
@@ -576,28 +629,28 @@ def portfolio_page():
         if not numeric.empty:
             st.bar_chart(pd.DataFrame({"Reviewer score": numeric.values}, index=df.loc[numeric.index, "RFP"].astype(str)))
     else:
-        st.warning("No document-level results found yet.")
-    st.caption(f"Batch folder: {batch_dir}")
+        st.warning(ui("No document-level results found yet.", "Aucun résultat par document n’a encore été trouvé."))
+    st.caption(f"{ui('Batch folder', 'Dossier du lot')}: {batch_dir}")
 
 def agent_page():
     hero()
     section("Agent intelligence & architecture" if not FR else "Intelligence et architecture des agents")
     show_agent_architecture()
     st.divider()
-    st.markdown("**Execution model**")
-    st.write("Documents → text extraction → requirements analysis → solution architecture → risk analysis → critic/reviewer → structured outputs.")
-    st.markdown("**Model runtime**")
-    st.write("Configured local Ollama runtime. The dashboard does not claim that a cloud model or external API is being used.")
-    st.markdown("**Evaluation distinction**")
-    st.write("Structural evaluation and AI reviewer assessment are separate signals. A high structural score does not automatically mean the proposed solution is correct or procurement-ready.")
-    st.warning("Agent cards describe the configured workflow. Detailed per-agent timings and token counts are shown only if the underlying observability output actually contains them.")
+    st.markdown(ui("**Execution model**", "**Modèle d’exécution**"))
+    st.write(ui("Documents → text extraction → requirements analysis → solution architecture → risk analysis → critic/reviewer → structured outputs.", "Documents → extraction du texte → analyse des exigences → architecture de solution → analyse des risques → critique et révision → résultats structurés."))
+    st.markdown(ui("**Model runtime**", "**Environnement d’exécution du modèle**"))
+    st.write(ui("Configured local Ollama runtime. The dashboard does not claim that a cloud model or external API is being used.", "Environnement Ollama local configuré. Le tableau de bord ne prétend pas utiliser un modèle infonuagique ni une API externe."))
+    st.markdown(ui("**Evaluation distinction**", "**Distinction entre les évaluations**"))
+    st.write(ui("Structural evaluation and AI reviewer assessment are separate signals. A high structural score does not automatically mean the proposed solution is correct or procurement-ready.", "L’évaluation structurelle et celle du réviseur IA sont deux indicateurs distincts. Un score structurel élevé ne signifie pas automatiquement que la solution proposée est correcte ou prête pour l’approvisionnement."))
+    st.warning(ui("Agent cards describe the configured workflow. Detailed per-agent timings and token counts are shown only if the underlying observability output actually contains them.", "Les fiches des agents décrivent le flux configuré. Les durées et le nombre de jetons par agent ne sont affichés que si les données d’observabilité les contiennent réellement."))
 
 def reports_page():
     hero()
     section(T["reports_fr"] if FR else T["reports"])
     batch_id = st.session_state.get("latest_batch_id")
     if not batch_id:
-        st.info("Run an analysis first to view reports.")
+        st.info(ui("Run an analysis first to view reports.", "Lancez d’abord une analyse pour consulter les rapports."))
         return
     batch_dir = OUTPUT_ROOT / batch_id
     summary, reports = load_batch(batch_dir)
@@ -605,7 +658,7 @@ def reports_page():
         st.info(T["no_reports_fr"] if FR else T["no_reports"])
         return
     st.download_button(
-        "Download batch summary JSON",
+        ui("Download batch summary JSON", "Télécharger le résumé JSON du lot"),
         data=safe_json_bytes(summary),
         file_name=f"{batch_id}_batch_summary.json",
         mime="application/json",
@@ -615,7 +668,7 @@ def reports_page():
         with st.expander(f"{path.parent.name} / {path.name}", expanded=False):
             st.json(payload, expanded=False)
             st.download_button(
-                f"Download {path.name}",
+                f"{ui('Download', 'Télécharger')} {path.name}",
                 data=safe_json_bytes(payload),
                 file_name=f"{path.parent.name}_{path.name}",
                 mime="application/json",
@@ -628,7 +681,7 @@ def reports_page():
         writer.writeheader()
         writer.writerows(rows)
         st.download_button(
-            "Download portfolio CSV",
+            ui("Download portfolio CSV", "Télécharger le portefeuille au format CSV"),
             data=buffer.getvalue().encode("utf-8"),
             file_name=f"{batch_id}_portfolio.csv",
             mime="text/csv",
@@ -637,22 +690,22 @@ def reports_page():
 
 def system_page():
     hero()
-    section("System status & project transparency" if not FR else "État du système et transparence")
-    st.write("Project runtime: local Python virtual environment")
-    st.write("Document formats: PDF and TXT")
-    st.write("Maximum upload size: 20 MB per file")
-    st.write("Batch mode: sequential processing with per-document output folders")
-    st.write("Model provider: configured Ollama runtime")
-    st.write("Application log: `logs/rfpilot_dashboard.log`")
-    st.write("Batch outputs: `outputs/multi_rfp_batches/`")
+    section(ui("System status & project transparency", "État du système et transparence du projet") if not FR else "État du système et transparence")
+    st.write(ui("Project runtime: local Python virtual environment", "Environnement du projet : environnement virtuel Python local"))
+    st.write(ui("Document formats: PDF and TXT", "Formats des documents : PDF et TXT"))
+    st.write(ui("Maximum upload size: 20 MB per file", "Taille maximale : 20 Mo par fichier"))
+    st.write(ui("Batch mode: sequential processing with per-document output folders", "Mode par lot : traitement séquentiel avec un dossier de sortie par document"))
+    st.write(ui("Model provider: configured Ollama runtime", "Fournisseur du modèle : environnement Ollama configuré"))
+    st.write(ui("Application log:", "Journal de l’application :") + " `logs/rfpilot_dashboard.log`")
+    st.write(ui("Batch outputs:", "Résultats des lots :") + " `outputs/multi_rfp_batches/`")
     st.divider()
-    st.markdown("**Known limitations**")
-    st.write("- Scanned PDFs require OCR; OCR is not represented as implemented.")
-    st.write("- Analysis quality depends on document quality, model output and reviewer validation.")
-    st.write("- This is a decision-support prototype, not an automated procurement decision-maker.")
-    st.write("- No security, privacy or regulatory certification is claimed by this interface.")
+    st.markdown(ui("**Known limitations**", "**Limites connues**"))
+    st.write(ui("- Scanned PDFs require OCR; OCR is not represented as implemented.", "- Les PDF numérisés nécessitent la reconnaissance optique de caractères (OCR), qui n’est pas présentée comme implémentée."))
+    st.write(ui("- Analysis quality depends on document quality, model output and reviewer validation.", "- La qualité de l’analyse dépend du document, des résultats du modèle et de la validation du réviseur."))
+    st.write(ui("- This is a decision-support prototype, not an automated procurement decision-maker.", "- Il s’agit d’un prototype d’aide à la décision, et non d’un système automatisant les décisions d’approvisionnement."))
+    st.write(ui("- No security, privacy or regulatory certification is claimed by this interface.", "- Cette interface ne revendique aucune certification de sécurité, de confidentialité ou de conformité réglementaire."))
     st.divider()
-    if st.button("Refresh application", use_container_width=True):
+    if st.button(ui("Refresh application", "Actualiser l’application"), use_container_width=True):
         st.rerun()
 
 
@@ -726,14 +779,14 @@ def safe_number(value):
 
 def batch_selector(history, key):
     if not history:
-        st.info("No persisted batch history is available yet.")
+        st.info(ui("No persisted batch history is available yet.", "Aucun historique de lots enregistré n’est disponible pour le moment."))
         return None
 
     ids = [item["batch_id"] for item in history]
     by_id = {item["batch_id"]: item for item in history}
 
     selected = st.selectbox(
-        "Select a batch",
+        ui("Select a batch", "Sélectionner un lot"),
         ids,
         index=0,
         key=key,
@@ -747,14 +800,16 @@ def batch_selector(history, key):
 
 def mission_control_page():
     hero()
-    section("Mission Control — operational overview")
+    section(ui("Mission Control — operational overview", "Centre de contrôle — aperçu opérationnel"))
 
     history = get_batch_history()
 
     if not history:
         st.info(
-            "No saved batch summaries found. Upload an RFP in RFP Workspace "
-            "to create the first run."
+            ui(
+                "No saved batch summaries found. Upload an RFP in RFP Workspace to create the first run.",
+                "Aucun résumé de lot enregistré. Téléversez un appel d’offres dans l’espace RFP pour créer la première exécution.",
+            )
         )
         return
 
@@ -805,46 +860,48 @@ def mission_control_page():
     )
 
     st.caption(
-        "Persistent metrics are calculated from saved batch summaries and "
-        "analysis files. They do not represent a live process monitor."
+        ui(
+            "Persistent metrics are calculated from saved batch summaries and analysis files. They do not represent a live process monitor.",
+            "Les mesures persistantes sont calculées à partir des résumés de lots et des fichiers d’analyse enregistrés. Elles ne constituent pas une surveillance des processus en temps réel.",
+        )
     )
 
     cols = st.columns(4)
-    cols[0].metric("Saved batches", total_batches)
-    cols[1].metric("Documents processed", total_documents)
-    cols[2].metric("Completed documents", completed_documents)
-    cols[3].metric("Failed documents", failed_documents)
+    cols[0].metric(ui("Saved batches", "Lots enregistrés"), total_batches)
+    cols[1].metric(ui("Documents processed", "Documents traités"), total_documents)
+    cols[2].metric(ui("Completed documents", "Documents terminés"), completed_documents)
+    cols[3].metric(ui("Failed documents", "Documents en échec"), failed_documents)
 
     cols = st.columns(4)
     cols[0].metric(
-        "Pending documents",
+        ui("Pending documents", "Documents en attente"),
         pending_documents,
     )
     cols[1].metric(
-        "Average AI reviewer score",
+        ui("Average AI reviewer score", "Score moyen du réviseur IA"),
         f"{average_score:.1f}/100" if average_score is not None else "N/A",
     )
-    cols[2].metric("Recorded LLM calls", int(total_llm_calls))
+    cols[2].metric(ui("Recorded LLM calls", "Appels LLM enregistrés"), int(total_llm_calls))
     cols[3].metric(
-        "Recorded tokens",
+        ui("Recorded tokens", "Jetons enregistrés"),
         f"{int(total_tokens):,}" if total_tokens else "N/A",
     )
 
     latest = history[0]
     latest_summary = latest["summary"]
 
-    st.markdown("### Latest saved run")
+    st.markdown(ui("### Latest saved run", "### Dernière exécution enregistrée"))
     latest_cols = st.columns(3)
     latest_cols[0].metric(
-        "Batch status",
+        ui("Batch status", "État du lot"),
         display_status(latest_summary.get("status")),
     )
     latest_cols[1].metric(
-        "Documents in batch",
+        ui("Documents in batch", "Documents dans le lot"),
         latest_summary.get("total_documents", 0),
     )
     latest_cols[2].metric(
-        "Average reviewer score",
+        ui("Average reviewer score", "Score moyen du réviseur"),
         (
             f"{safe_number(latest_summary.get('average_reviewer_score')):.1f}/100"
             if safe_number(latest_summary.get("average_reviewer_score")) is not None
@@ -854,14 +911,14 @@ def mission_control_page():
 
     st.code(latest["batch_id"])
 
-    st.markdown("### Historical batch activity")
+    st.markdown(ui("### Historical batch activity", "### Historique des lots"))
     rows = []
 
     for item in history:
         summary = item["summary"]
         rows.append({
             "Batch ID": item["batch_id"],
-            "Created": item["created_at"] or "Unknown",
+            "Created": item["created_at"] or ui("Unknown", "Inconnu"),
             "Status": display_status(summary.get("status")),
             "Documents": summary.get("total_documents", 0),
             "Completed": summary.get("completed", 0),
@@ -870,24 +927,34 @@ def mission_control_page():
             "AI reviewer score": summary.get("average_reviewer_score"),
         })
 
+    history_display = pd.DataFrame(rows).rename(columns={
+        "Batch ID": ui("Batch ID", "Identifiant du lot"),
+        "Created": ui("Created", "Créé le"),
+        "Status": ui("Status", "État"),
+        "Documents": ui("Documents", "Documents"),
+        "Completed": ui("Completed", "Terminés"),
+        "Failed": ui("Failed", "En échec"),
+        "Pending": ui("Pending", "En attente"),
+        "AI reviewer score": ui("AI reviewer score", "Score du réviseur IA"),
+    })
     st.dataframe(
-        pd.DataFrame(rows),
+        history_display,
         use_container_width=True,
         hide_index=True,
     )
 
-    st.markdown("### Recorded execution volume")
+    st.markdown(ui("### Recorded execution volume", "### Volume d’exécution enregistré"))
     volume = pd.DataFrame([
-        {"Metric": "LLM calls", "Value": int(total_llm_calls)},
-        {"Metric": "Workflow latency (minutes)", "Value": round(total_latency_ms / 60000, 2)},
-        {"Metric": "Tokens with available metadata", "Value": int(total_tokens)},
+        {"Metric": ui("LLM calls", "Appels LLM"), "Value": int(total_llm_calls)},
+        {"Metric": ui("Workflow latency (minutes)", "Durée du flux de travail (minutes)"), "Value": round(total_latency_ms / 60000, 2)},
+        {"Metric": ui("Tokens with available metadata", "Jetons avec métadonnées disponibles"), "Value": int(total_tokens)},
     ])
     st.dataframe(volume, use_container_width=True, hide_index=True)
 
 
 def portfolio_page():
     hero()
-    section("RFP portfolio — historical comparison")
+    section(ui("RFP portfolio — historical comparison", "Portefeuille RFP — comparaison historique"))
 
     history = get_batch_history()
     selected = batch_selector(history, "mission_portfolio_batch")
@@ -900,7 +967,13 @@ def portfolio_page():
 
     if rows:
         df = pd.DataFrame(rows)
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        display_df = df.rename(columns={
+            "RFP": ui("RFP", "Appel d’offres"),
+            "Status": ui("Status", "État"),
+            "Reviewer score": ui("Reviewer score", "Score du réviseur"),
+            "Details": ui("Details", "Détails"),
+        })
+        st.dataframe(display_df, use_container_width=True, hide_index=True)
 
         numeric = pd.to_numeric(
             df["Reviewer score"], errors="coerce"
@@ -910,23 +983,24 @@ def portfolio_page():
             chart_df = pd.DataFrame({
                 "Reviewer score": numeric.values,
             }, index=df.loc[numeric.index, "RFP"].astype(str))
-            st.markdown("### Reviewer score by document")
+            st.markdown(ui("### Reviewer score by document", "### Score du réviseur par document"))
             st.bar_chart(chart_df)
 
     else:
-        st.warning("No document-level results were found for this batch.")
+        st.warning(ui("No document-level results were found for this batch.", "Aucun résultat par document n’a été trouvé pour ce lot."))
 
-    st.caption(f"Batch folder: {selected['path']}")
+    st.caption(f"{ui('Batch folder', 'Dossier du lot')}: {selected['path']}")
 
 
 def evaluation_page():
     hero()
-    section("Evaluation — quality and consistency evidence")
+    section(ui("Evaluation — quality and consistency evidence", "Évaluation — qualité et cohérence des résultats"))
 
     st.info(
-        "The deterministic structural score and AI reviewer score are "
-        "different measurements. Neither is presented as a human-certified "
-        "procurement decision."
+        ui(
+            "The deterministic structural score and AI reviewer score are different measurements. Neither is presented as a human-certified procurement decision.",
+            "Le score structurel déterministe et le score du réviseur IA sont deux mesures différentes. Aucun des deux n’est présenté comme une décision d’approvisionnement certifiée par un humain.",
+        )
     )
 
     history = get_batch_history()
@@ -938,7 +1012,7 @@ def evaluation_page():
     analyses = get_analysis_payloads(selected["path"])
 
     if not analyses:
-        st.warning("No analysis.json files were found for this batch.")
+        st.warning(ui("No analysis.json files were found for this batch.", "Aucun fichier analysis.json n’a été trouvé pour ce lot."))
         return
 
     for path, payload in analyses:
@@ -956,28 +1030,28 @@ def evaluation_page():
 
             cols = st.columns(4)
             cols[0].metric(
-                "Structural score",
+                ui("Structural score", "Score structurel"),
                 f"{structural_score:.1f}%"
                 if structural_score is not None else "N/A",
             )
             cols[1].metric(
-                "AI reviewer score",
+                ui("AI reviewer score", "Score du réviseur IA"),
                 f"{reviewer_score:.0f}/100"
                 if reviewer_score is not None else "N/A",
             )
             cols[2].metric(
-                "Checks passed",
+                ui("Checks passed", "Vérifications réussies"),
                 evaluation.get("passed_checks", "N/A"),
             )
             cols[3].metric(
-                "Applicable checks",
+                ui("Applicable checks", "Vérifications applicables"),
                 evaluation.get("total_applicable_checks", "N/A"),
             )
 
             st.caption(
                 evaluation.get(
                     "evaluation_type",
-                    "Evaluation type not specified in saved data.",
+                    ui("Evaluation type not specified in saved data.", "Type d’évaluation non précisé dans les données enregistrées."),
                 )
             )
 
@@ -990,16 +1064,16 @@ def evaluation_page():
 
                     passed = check.get("passed")
                     status = (
-                        "Passed" if passed is True
-                        else "Failed" if passed is False
-                        else "Not applicable"
+                        ui("Passed", "Réussi") if passed is True
+                        else ui("Failed", "Échec") if passed is False
+                        else ui("Not applicable", "Non applicable")
                     )
 
                     check_rows.append({
-                        "Check": check.get("name", "Unnamed check"),
-                        "Status": status,
-                        "Applicable": check.get("applicable"),
-                        "Details": check.get("detail", ""),
+                        ui("Check", "Vérification"): check.get("name", ui("Unnamed check", "Vérification sans nom")),
+                        ui("Status", "État"): status,
+                        ui("Applicable", "Applicable"): check.get("applicable"),
+                        ui("Details", "Détails"): check.get("detail", ""),
                     })
 
                 if check_rows:
@@ -1009,13 +1083,52 @@ def evaluation_page():
                         hide_index=True,
                     )
 
-            if review.get("issues"):
-                st.markdown("**AI reviewer findings**")
-                st.json(review["issues"], expanded=False)
+            structured_findings = review.get("findings", [])
+            if isinstance(structured_findings, list) and structured_findings:
+                st.markdown(
+                    ui(
+                        "**AI reviewer findings and correction approaches**",
+                        "**Constats du réviseur IA et approches correctives**",
+                    )
+                )
 
-            if review.get("recommendations"):
-                st.markdown("**AI reviewer recommendations**")
-                st.json(review["recommendations"], expanded=False)
+                for index, finding in enumerate(structured_findings, start=1):
+                    if not isinstance(finding, dict):
+                        continue
+
+                    heading = finding.get("description", f"Finding {index}")
+                    category = finding.get("category", "Uncategorized")
+
+                    with st.expander(f"{index}. [{category}] {heading}"):
+                        st.markdown(ui("**Source evidence**", "**Éléments de preuve de la source**"))
+                        st.json(finding.get("source_evidence", []))
+
+                        st.markdown(ui("**Observed evidence gap**", "**Lacune observée dans les preuves**"))
+                        st.write(finding.get("evidence_observed", ""))
+
+                        st.markdown(ui("**Consequence**", "**Conséquence**"))
+                        st.write(finding.get("consequence", ""))
+
+                        st.markdown(ui("**Two correction approaches**", "**Deux approches correctives**"))
+                        approaches = finding.get("correction_approaches", [])
+                        if isinstance(approaches, list):
+                            for approach_index, approach in enumerate(
+                                approaches, start=1
+                            ):
+                                st.markdown(f"{approach_index}. {approach}")
+
+            # Historical analysis files may still contain legacy fields.
+            elif review.get("issues") or review.get("recommendations"):
+                st.markdown(
+                    ui(
+                        "**Historical reviewer feedback**",
+                        "**Commentaires historiques du réviseur**",
+                    )
+                )
+                if review.get("issues"):
+                    st.json(review["issues"], expanded=False)
+                if review.get("recommendations"):
+                    st.json(review["recommendations"], expanded=False)
 
             if evaluation.get("limitations"):
                 st.caption(evaluation["limitations"])
@@ -1023,11 +1136,13 @@ def evaluation_page():
 
 def observability_page():
     hero()
-    section("Observability — model execution and resource metrics")
+    section(ui("Observability — model execution and resource metrics", "Observabilité — exécution des modèles et mesures des ressources"))
 
     st.caption(
-        "These are persisted measurements from completed or partially "
-        "completed analyses. Local API cost excludes hardware and electricity."
+        ui(
+            "These are persisted measurements from completed or partially completed analyses. Local API cost excludes hardware and electricity.",
+            "Ces mesures proviennent d’analyses terminées ou partiellement terminées et ont été enregistrées. Le coût de l’API locale exclut le matériel et l’électricité.",
+        )
     )
 
     history = get_batch_history()
@@ -1039,7 +1154,7 @@ def observability_page():
     analyses = get_analysis_payloads(selected["path"])
 
     if not analyses:
-        st.warning("No analysis files are available for this batch.")
+        st.warning(ui("No analysis files are available for this batch.", "Aucun fichier d’analyse n’est disponible pour ce lot."))
         return
 
     rows = []
@@ -1052,8 +1167,8 @@ def observability_page():
 
         rows.append({
             "Document": filename,
-            "Provider": obs.get("provider", "Not recorded"),
-            "Model": obs.get("model", "Not recorded"),
+            "Provider": obs.get("provider", ui("Not recorded", "Non enregistré")),
+            "Model": obs.get("model", ui("Not recorded", "Non enregistré")),
             "LLM calls": obs.get("llm_call_count"),
             "Successful": obs.get("successful_llm_calls"),
             "Failed": obs.get("failed_llm_calls"),
@@ -1083,9 +1198,22 @@ def observability_page():
                     "Output tokens": call.get("output_tokens"),
                 })
 
-    st.markdown("### Per-document execution")
+    st.markdown(ui("### Per-document execution", "### Exécution par document"))
+    observability_display = pd.DataFrame(rows).rename(columns={
+        "Document": ui("Document", "Document"),
+        "Provider": ui("Provider", "Fournisseur"),
+        "Model": ui("Model", "Modèle"),
+        "LLM calls": ui("LLM calls", "Appels LLM"),
+        "Successful": ui("Successful", "Réussis"),
+        "Failed": ui("Failed", "Échoués"),
+        "Workflow seconds": ui("Workflow seconds", "Durée du flux (secondes)"),
+        "Input tokens": ui("Input tokens", "Jetons en entrée"),
+        "Output tokens": ui("Output tokens", "Jetons en sortie"),
+        "Total tokens": ui("Total tokens", "Total des jetons"),
+        "Local API cost USD": ui("Local API cost USD", "Coût de l’API locale (USD)"),
+    })
     st.dataframe(
-        pd.DataFrame(rows),
+        observability_display,
         use_container_width=True,
         hide_index=True,
     )
@@ -1107,12 +1235,12 @@ def observability_page():
     )
 
     cols = st.columns(3)
-    cols[0].metric("LLM calls", total_calls)
-    cols[1].metric("Successful calls", successful_calls)
-    cols[2].metric("Failed calls", failed_calls)
+    cols[0].metric(ui("LLM calls", "Appels LLM"), total_calls)
+    cols[1].metric(ui("Successful calls", "Appels réussis"), successful_calls)
+    cols[2].metric(ui("Failed calls", "Appels échoués"), failed_calls)
 
     if call_rows:
-        st.markdown("### Individual model calls")
+        st.markdown(ui("### Individual model calls", "### Appels individuels au modèle"))
         st.dataframe(
             pd.DataFrame(call_rows),
             use_container_width=True,
@@ -1120,24 +1248,27 @@ def observability_page():
         )
     else:
         st.warning(
-            "Individual call details were not persisted for this batch."
+            ui("Individual call details were not persisted for this batch.", "Les détails des appels individuels n’ont pas été enregistrés pour ce lot.")
         )
 
-    st.markdown("### Cost and measurement notes")
+    st.markdown(ui("### Cost and measurement notes", "### Notes sur les coûts et les mesures"))
     st.write(
-        "Local Ollama inference has no per-token API charge. "
-        "Electricity, hardware depreciation and local infrastructure costs "
-        "are not included."
+        ui(
+            "Local Ollama inference has no per-token API charge. Electricity, hardware depreciation and local infrastructure costs are not included.",
+            "L’inférence locale avec Ollama n’entraîne aucun frais d’API par jeton. L’électricité, la dépréciation du matériel et les coûts d’infrastructure locale ne sont pas inclus.",
+        )
     )
     st.write(
-        "Token totals are only meaningful where the model runtime supplied "
-        "token usage metadata. Missing values are not treated as zero."
+        ui(
+            "Token totals are only meaningful where the model runtime supplied token usage metadata. Missing values are not treated as zero.",
+            "Le total des jetons est significatif uniquement lorsque l’environnement du modèle fournit les métadonnées d’utilisation. Les valeurs manquantes ne sont pas considérées comme égales à zéro.",
+        )
     )
 
 
 def reports_page():
     hero()
-    section("Audit & Reports — persisted artifacts")
+    section(ui("Audit & Reports — persisted artifacts", "Audit et rapports — artefacts enregistrés"))
 
     history = get_batch_history()
     selected = batch_selector(history, "mission_reports_batch")
@@ -1150,12 +1281,12 @@ def reports_page():
     summary, reports = load_batch(batch_dir)
 
     if not summary and not reports:
-        st.info("No reports are available for this batch.")
+        st.info(ui("No reports are available for this batch.", "Aucun rapport n’est disponible pour ce lot."))
         return
 
-    st.markdown("### Batch summary")
+    st.markdown(ui("### Batch summary", "### Résumé du lot"))
     st.download_button(
-        "Download batch summary JSON",
+        ui("Download batch summary JSON", "Télécharger le résumé JSON du lot"),
         data=safe_json_bytes(summary),
         file_name=f"{batch_id}_batch_summary.json",
         mime="application/json",
@@ -1169,7 +1300,7 @@ def reports_page():
         ):
             st.json(payload, expanded=False)
             st.download_button(
-                f"Download {path.name}",
+                f"{ui('Download', 'Télécharger')} {path.name}",
                 data=safe_json_bytes(payload),
                 file_name=f"{path.parent.name}_{path.name}",
                 mime="application/json",
@@ -1187,30 +1318,34 @@ def reports_page():
         writer.writerows(rows)
 
         st.download_button(
-            "Download portfolio CSV",
+            ui("Download portfolio CSV", "Télécharger le portefeuille au format CSV"),
             data=buffer.getvalue().encode("utf-8"),
             file_name=f"{batch_id}_portfolio.csv",
             mime="text/csv",
             use_container_width=True,
         )
 
-    st.caption(f"Persisted batch directory: {batch_dir}")
+    st.caption(f"{ui('Persisted batch directory', 'Dossier du lot enregistré')}: {batch_dir}")
 
 
 with st.sidebar:
     st.markdown(
-        '<div style="padding:10px 4px 18px"><div style="font-size:2rem;font-weight:900;letter-spacing:-.06em;color:#fff">RP<span style="color:#FFE600">.</span></div><div style="font-size:.72rem;letter-spacing:.16em;color:#C4C4CD">RFPILOT AI</div></div>',
+        '<div style="padding:10px 4px 18px"><div style="font-size:2rem;font-weight:900;letter-spacing:-.06em;color:#ff">RP<span style="color:#FFE600">.</span></div><div style="font-size:.72rem;letter-spacing:.16em;color:#C4C4CD">RFPILOT AI</div></div>',
         unsafe_allow_html=True,
     )
-    st.caption("INTELLIGENT RFP ANALYSIS")
-    page = st.radio("NAVIGATION" if not FR else "NAVIGATION", NAV, label_visibility="collapsed")
+    st.caption(ui("INTELLIGENT RFP ANALYSIS", "ANALYSE INTELLIGENTE DES APPELS D’OFFRES"))
+    page = st.radio(ui("NAVIGATION", "NAVIGATION"), NAV, label_visibility="collapsed")
     st.divider()
-    st.markdown("**Runtime**")
-    st.markdown('<span class="rp-chip">Local AI</span><span class="rp-chip">Multi-agent</span>', unsafe_allow_html=True)
-    st.caption("Designed in Montréal · Canada")
+    st.markdown(ui("**Runtime**", "**Environnement d’exécution**"))
+    st.markdown(
+        f'<span class="rp-chip">{ui("Local AI", "IA locale")}</span>'
+        f'<span class="rp-chip">{ui("Multi-agent", "Multi-agents")}</span>',
+        unsafe_allow_html=True,
+    )
+    st.caption(ui("Designed in Montréal · Canada", "Conçu à Montréal · Canada"))
     st.divider()
     if st.session_state.get("latest_batch_id"):
-        st.caption("Active batch")
+        st.caption(ui("Active batch", "Lot actif"))
         st.code(st.session_state["latest_batch_id"])
 
 if page == NAV[0]:

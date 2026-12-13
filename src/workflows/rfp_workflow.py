@@ -432,63 +432,287 @@ def reconcile_verified_review_findings(
     source_text: str,
     architecture: dict,
     risks: dict,
+    requirements: dict | None = None,
 ) -> dict:
-    """Preserve the independent reviewer's findings and decision unchanged.
+    """
+    Remove objectively invalid reviewer findings without inventing approval.
 
-    Source validation and architecture traceability are handled separately.
-    This function deliberately does not suppress findings based on keyword
-    matches or automatically approve a proposal.
+    This deterministic layer rejects phantom source IDs, references to the
+    traceability register as an implementation component, explicit
+    self-contradictions, unknown risk IDs, and duplicate findings.
+
+    It does not decide whether a proposed component semantically satisfies
+    a requirement. That remains the independent reviewer's responsibility.
     """
 
     import re
+
     result = dict(review_data)
-    source_ids = {m.upper() for m in re.findall(r"\b(?:N?FR)-\d+\b", source_text, re.I)}
+    register_name = "rfp requirement traceability register"
 
-    def is_phantom(text):
-        ids = {m.upper() for m in re.findall(r"\b(?:N?FR)-\d+\b", str(text), re.I)}
-        return bool(ids) and not ids.issubset(source_ids)
 
-    result["issues"] = [i for i in result.get("issues", []) if not is_phantom(i)]
-    result["recommendations"] = [r for r in result.get("recommendations", []) if not is_phantom(r)]
-    # Preserve the approval decision calculated by finalize_review().
-    # Reconciliation may filter phantom requirement IDs, but must never
-    # approve a proposal or override the Python scoring rules.
+    def normalized_evidence(value):
+        import re
+        return re.sub(r"\s+", " ", str(value or "").casefold()).strip()
+
+    def record_text(record):
+        if isinstance(record, dict):
+            return " ".join(
+                str(value)
+                for value in record.values()
+                if isinstance(value, (str, int, float))
+            )
+        return str(record or "")
+
+    requirement_records = (
+        requirements.get("requirements", [])
+        if isinstance(requirements, dict)
+        else []
+    )
+    requirement_by_id = {
+        str(item.get("requirement_id", "")).strip().upper(): item
+        for item in requirement_records
+        if isinstance(item, dict) and item.get("requirement_id")
+    }
+
+    component_records = (
+        architecture.get("components", [])
+        if isinstance(architecture, dict)
+        else []
+    )
+    component_by_name = {
+        normalized_evidence(item.get("name")): item
+        for item in component_records
+        if isinstance(item, dict) and item.get("name")
+    }
+
+    risk_records = risks.get("risks", []) if isinstance(risks, dict) else []
+    risk_by_id = {
+        str(item.get("risk_id", "")).strip().upper(): item
+        for item in risk_records
+        if isinstance(item, dict) and item.get("risk_id")
+    }
+
+    def structured_evidence_is_valid(finding):
+        evidence_items = finding.get("source_evidence")
+        if not isinstance(evidence_items, list) or not evidence_items:
+            return False
+
+        for evidence in evidence_items:
+            if not isinstance(evidence, dict):
+                return False
+
+            source_type = evidence.get("source_type")
+            reference = str(evidence.get("source_reference", "")).strip()
+            excerpt = str(evidence.get("evidence_excerpt", "")).strip()
+
+            if not reference or not excerpt:
+                return False
+
+            if source_type == "requirement":
+                record = requirement_by_id.get(reference.upper())
+                if record is None:
+                    return False
+                authoritative_text = record_text(record)
+
+            elif source_type == "architecture_component":
+                if normalized_evidence(reference) == register_name:
+                    return False
+                record = component_by_name.get(normalized_evidence(reference))
+                if record is None:
+                    return False
+                authoritative_text = record_text(record)
+
+            elif source_type == "risk":
+                record = risk_by_id.get(reference.upper())
+                if record is None:
+                    return False
+                authoritative_text = record_text(record)
+
+            elif source_type == "cross_section":
+                # Cross-section evidence must still quote supplied material.
+                # It is checked against the combined authoritative records.
+                if reference.casefold() != "provided_sources":
+                    return False
+                authoritative_text = " ".join(
+                    [source_text]
+                    + [record_text(item) for item in requirement_records]
+                    + [record_text(item) for item in component_records]
+                    + [record_text(item) for item in risk_records]
+                )
+
+            else:
+                return False
+
+            if normalized_evidence(excerpt) not in normalized_evidence(
+                authoritative_text
+            ):
+                return False
+
+        return True
+
+    findings = result.get("findings")
+    if isinstance(findings, list):
+        verified_findings = [
+            finding
+            for finding in findings
+            if isinstance(finding, dict)
+            and structured_evidence_is_valid(finding)
+        ]
+        result["rejected_findings_count"] = (
+            len(findings) - len(verified_findings)
+        )
+        result["findings"] = verified_findings
+    else:
+        result["rejected_findings_count"] = 0
+
+    source_ids = {
+        value.upper()
+        for value in re.findall(r"\b(?:N?FR)-\d+\b", source_text, re.I)
+    }
+
+    actual_risks = risks.get("risks", []) if isinstance(risks, dict) else []
+    risk_ids = {
+        str(item.get("risk_id", "")).strip().upper()
+        for item in actual_risks
+        if isinstance(item, dict) and item.get("risk_id")
+    }
+
+
+    def finding_text(item):
+        if isinstance(item, str):
+            return item
+        if isinstance(item, dict):
+            return " ".join(
+                str(value)
+                for value in item.values()
+                if isinstance(value, (str, int, float))
+            )
+        return str(item)
+
+    def normalized(value):
+        return re.sub(r"\s+", " ", str(value or "").strip().lower())
+
+    def is_invalid(item):
+        text = finding_text(item)
+        lowered = normalized(text)
+
+        # The register is a coverage index, never an implementation component.
+        if register_name in lowered:
+            return True
+
+        referenced_requirements = {
+            value.upper()
+            for value in re.findall(r"\b(?:N?FR)-\d+\b", text, re.I)
+        }
+        if referenced_requirements and not referenced_requirements.issubset(source_ids):
+            return True
+
+        referenced_risks = {
+            value.upper()
+            for value in re.findall(r"\bRISK-\d+\b", text, re.I)
+        }
+        if referenced_risks and not referenced_risks.issubset(risk_ids):
+            return True
+
+        if isinstance(item, dict):
+            gap = normalized(item.get("gap", ""))
+            description = normalized(item.get("description", ""))
+            consequence = normalized(item.get("consequence", ""))
+
+            # A finding cannot simultaneously claim a gap and explicitly
+            # state that the requirement is fully addressed.
+            if gap in {"none", "no gap", "null", "n/a"}:
+                return True
+
+            combined = f"{description} {consequence}"
+            if (
+                re.search(r"\bfully addressed\b", combined)
+                and not re.search(r"\bnot fully addressed\b", combined)
+            ):
+                return True
+
+        return False
+
+    def deduplicate(items, *, recommendations=False):
+        if not isinstance(items, list):
+            items = [items] if items else []
+
+        kept = []
+        seen = set()
+
+        for item in items:
+            if is_invalid(item):
+                continue
+
+            text = finding_text(item)
+            requirement_ids = tuple(sorted({
+                value.upper()
+                for value in re.findall(r"\b(?:N?FR)-\d+\b", text, re.I)
+            }))
+            risk_refs = tuple(sorted({
+                value.upper()
+                for value in re.findall(r"\bRISK-\d+\b", text, re.I)
+            }))
+
+            if isinstance(item, dict):
+                gap = normalized(item.get("gap", ""))
+                description = normalized(item.get("description", ""))
+            else:
+                gap = ""
+                description = normalized(text)
+
+            if recommendations:
+                key = (requirement_ids, risk_refs, description)
+            elif requirement_ids or risk_refs:
+                key = (requirement_ids, risk_refs, gap or description)
+            else:
+                key = (description,)
+
+            if key in seen:
+                continue
+
+            seen.add(key)
+            kept.append(item)
+
+        return kept
+
+    result["issues"] = deduplicate(result.get("issues", []))
+    result["recommendations"] = deduplicate(
+        result.get("recommendations", []),
+        recommendations=True,
+    )
+
+    # The reviewer's score and approval decision are deliberately untouched.
     return result
 
-
 def get_review_feedback(state: RFPState) -> str:
-    """Serialize reviewer feedback consistently for downstream agents."""
+    """Serialize structured reviewer findings for downstream agents."""
 
     review = state.get("review", {})
 
     if not isinstance(review, dict) or not review:
         return ""
 
-    issues = review.get("issues", [])
-    recommendations = review.get("recommendations", [])
+    findings = review.get("findings", [])
+    if not isinstance(findings, list):
+        findings = []
 
-    if not isinstance(issues, list):
-        issues = [issues] if issues else []
-
-    if not isinstance(recommendations, list):
-        recommendations = [recommendations] if recommendations else []
-
-    issues_json = json.dumps(
-        issues,
-        ensure_ascii=False,
-        sort_keys=True,
-        default=str,
-    )
-    recommendations_json = json.dumps(
-        recommendations,
-        ensure_ascii=False,
-        sort_keys=True,
-        default=str,
-    )
+    # Retain compatibility with historical review records.
+    payload = {
+        "findings": findings,
+        "legacy_issues": review.get("issues", []),
+        "legacy_recommendations": review.get("recommendations", []),
+    }
 
     return (
-        f"Reviewer issues: {issues_json}\n"
-        f"Reviewer recommendations: {recommendations_json}"
+        "Structured reviewer findings and linked correction approaches: "
+        + json.dumps(
+            payload,
+            ensure_ascii=False,
+            sort_keys=True,
+            default=str,
+        )
     )
 
 
@@ -562,8 +786,20 @@ def critic_node(state: RFPState):
         state["source_text"],
         state["architecture"],
         state["risks"],
+        requirements=state["requirements"],
     )
-    approved = review_data["approved"]
+    # Recalculate approval after evidence reconciliation.
+    score = review_data.get("score")
+    approved = (
+        isinstance(score, int)
+        and not isinstance(score, bool)
+        and score >= 85
+        and not review_data.get("findings")
+        and review_data.get("rejected_findings_count", 0) == 0
+        and not review_data.get("issues")
+        and review_data.get("evidence_coverage") == "Complete"
+    )
+    review_data["approved"] = approved
     revision_count = state.get("revision_count", 0)
 
     # Keep an immutable-in-practice snapshot of every reviewer decision.
@@ -577,6 +813,11 @@ def critic_node(state: RFPState):
         "approved": approved,
         "evidence_coverage": review_data.get("evidence_coverage"),
         "score_breakdown": review_data.get("score_breakdown", {}),
+        "findings": list(review_data.get("findings", [])),
+        "rejected_findings_count": review_data.get(
+            "rejected_findings_count", 0
+        ),
+        # Preserve legacy fields for historical compatibility.
         "issues": list(review_data.get("issues", [])),
         "recommendations": list(review_data.get("recommendations", [])),
     })

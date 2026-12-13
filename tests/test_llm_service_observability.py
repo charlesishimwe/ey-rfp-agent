@@ -102,3 +102,62 @@ def test_get_llm_uses_separate_ollama_timeouts(monkeypatch):
     assert timeout.read == 120.0
     assert timeout.write == 10.0
     assert timeout.pool == 10.0
+
+def test_get_llm_accepts_and_forwards_json_schema(monkeypatch):
+    captured = {}
+
+    class FakeChatOllama:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+    monkeypatch.setattr(service, "ChatOllama", FakeChatOllama)
+
+    schema = {
+        "type": "object",
+        "properties": {
+            "score": {"type": "integer", "minimum": 0, "maximum": 100}
+        },
+        "required": ["score"],
+    }
+
+    service.get_llm(response_format=schema)
+
+    assert captured["format"] == schema
+    assert captured["model"] == service.OLLAMA_MODEL
+
+
+def test_generate_response_passes_schema_format_to_llm(monkeypatch):
+    captured = {}
+    schema = {
+        "type": "object",
+        "properties": {"score": {"type": "integer"}},
+        "required": ["score"],
+    }
+
+    monkeypatch.setattr(
+        service,
+        "get_llm",
+        lambda response_format="json": (
+            captured.update({"format": response_format})
+            or SimpleNamespace(
+                invoke=lambda prompt: SimpleNamespace(
+                    content='{"score": 75}',
+                    usage_metadata={},
+                    response_metadata={},
+                )
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        service,
+        "record_llm_call",
+        lambda *args, **kwargs: None,
+    )
+
+    result = service.generate_response(
+        "Return a score.",
+        response_format=schema,
+    )
+
+    assert result == '{"score": 75}'
+    assert captured["format"] == schema

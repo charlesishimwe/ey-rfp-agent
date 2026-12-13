@@ -44,6 +44,16 @@ retail, forecasting or web application unless the supplied RFP establishes it.
 For each risk:
 - Explain the event, plausible cause and business consequence.
 - Separate facts stated by the RFP from professional assumptions.
+- In evidence_or_assumption, explicitly identify the basis as one of:
+  an RFP-stated fact or constraint; a professional assessment not stated
+  by the RFP; or a dependency on a proposed design decision.
+- Explain briefly why a professional assumption is reasonable and what
+  evidence or confirmation could validate it. Identify the responsible
+  owner when material and supported by the context.
+- Do not present a professional assessment as an RFP fact, a client
+  commitment, or an implemented control.
+- Keep the assumption basis specific to the risk; do not use generic
+  labels such as "professional assumption" without explaining the basis.
 - Use an accurate category and high, medium or low likelihood and impact.
 - Provide specific preventive, detective and/or corrective mitigation.
 - Ensure mitigation is relevant to the actual risk and proposed architecture.
@@ -51,6 +61,19 @@ For each risk:
 - Reference exact requirement IDs or source sections only when present.
 - Do not invent systems, incidents, vulnerabilities, quotations or IDs.
 - Do not claim proposed controls are already implemented.
+
+For this RFP, distinguish its stated project concerns from unresolved
+solution dependencies. The RFP mentions integration complexity, operational
+costs and system availability as potential concerns, and expects API integration.
+It does not identify an existing customer-support platform, its API, an
+integration endpoint, an escalation team or a routing channel.
+Do not describe any such system or integration as an established fact.
+FR-05 establishes the need to identify questions requiring human escalation;
+it does not establish that an external support-system integration is required.
+If the proposed design depends on an escalation destination or external system,
+record that as an unresolved dependency, identify its owner and validation
+approach, and explain the resulting delivery risk. Keep RFP-stated concerns,
+professional assessments and proposed-design dependencies clearly distinct.
 
 Do not append generic controls merely to make the mitigation longer.
 Do not add RAG, hallucination, vector database, human-support or LLM controls
