@@ -170,16 +170,16 @@ The evaluation component performs deterministic structural and consistency check
 
 The structural evaluation is distinct from the critic/reviewer score. Passing structural checks does not establish semantic correctness, completeness, regulatory compliance, or reviewer approval.
 
-## Recorded demonstration result
+## Historical demonstration result (superseded)
 
-The latest analysis artifact inspected during the documentation audit recorded:
+An earlier analysis artifact inspected during the documentation audit recorded the following historical result:
 
 | Metric | Recorded result |
 |---|---:|
 | Final workflow status | `needs_revision` |
 | Revision attempts | 2 |
 | Reviewer decision | Not approved |
-| Reviewer score | 53 |
+| Reviewer score (historical run) | 53 |
 | Structural evaluation | 100% |
 | Structural checks passed | 7 of 7 |
 | LLM calls | 11 |
@@ -192,7 +192,7 @@ The latest analysis artifact inspected during the documentation audit recorded:
 
 These are results from one recorded local run, not guaranteed performance benchmarks.
 
-The 100% structural score means that all applicable structural checks passed. It does **not** mean that the reviewer approved the analysis. The reviewer score of 53 and `needs_revision` status remain the recorded outcome.
+The 100% structural score means that all applicable structural checks passed. It does **not** mean that the reviewer approved the analysis. The score of 53 belongs to this earlier run and is not the latest assessment. The latest reported reviewer assessment, dated December 13, 2026, is **80/100 — Needs Revision**, as documented below.
 
 ## Observability
 
