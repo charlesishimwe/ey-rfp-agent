@@ -231,3 +231,61 @@ RFPILOT AI is a prototype and demonstration project, not a certified procurement
 Human review remains necessary for requirements interpretation, legal obligations, security decisions, architecture approval, risk acceptance, and final bid/no-bid decisions.
 
 See [DECISIONS.md](DECISIONS.md) for engineering decisions and [ASSUMPTIONS.md](ASSUMPTIONS.md) for assumptions, constraints, and known limitations.
+
+
+---
+
+## Latest Project Updates
+
+<!-- RFPILOT-LATEST-UPDATES -->
+
+### AI Review and Evaluation
+
+RFPilot includes a structured AI review workflow designed to assess
+solution proposals against the requirements and evidence supplied in an RFP.
+
+- Structured review findings with source references and evidence excerpts.
+- Finding categories covering requirements coverage, evidence traceability,
+  architecture quality, risk analysis, internal consistency, and assumptions.
+- Two distinct corrective approaches for each structured finding.
+- Evidence reconciliation against supplied requirements, architecture
+  components, and risks.
+- Review scoring and approval decisions calculated by Python guardrails.
+- Reviewer feedback incorporated into subsequent review iterations.
+- Protection against unsupported findings and unverified evidence.
+
+### Architecture and Risk Analysis
+
+The workflow separates requirements analysis, solution architecture,
+risk analysis, and independent review.
+
+The reviewer evaluates the supplied source material rather than treating
+proposed capabilities as completed implementation evidence.
+
+### Bilingual Dashboard
+
+The Streamlit dashboard supports:
+
+- English interface.
+- French interface.
+- RFP document upload and assessment workflows.
+- Multi-RFP processing and review.
+- Assessment status and evaluation results.
+
+### Quality Assurance
+
+The latest recorded full test-suite result before this README update was:
+
+- **196 passed**
+- **1 skipped**
+
+Python compilation and Git whitespace checks also passed at that validation
+point. These results describe that validation run, not a guarantee about
+future changes.
+
+### Project Repository
+
+Source code, tests, prompts, and project documentation are maintained in
+the GitHub repository:
+
+https://github.com/charlesishimwe/ey-rfp-agent
