@@ -272,6 +272,17 @@ The Streamlit dashboard supports:
 - Multi-RFP processing and review.
 - Assessment status and evaluation results.
 
+### Latest AI Reviewer Result
+
+The latest reported AI reviewer assessment (December 13, 2026) is:
+
+- **AI reviewer score: 80/100**
+- **Review status: Needs Revision**
+
+This is the solution review score, not the automated test-suite result.
+A score of 80/100 does not meet the project's approval threshold of 85/100.
+The assessment therefore remains in Needs Revision status.
+
 ### Quality Assurance
 
 The latest recorded full test-suite result before this README update was:
