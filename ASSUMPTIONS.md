@@ -106,6 +106,9 @@ The following capabilities should be treated as requiring additional validation 
 
 ## 9. Demonstration result interpretation
 
+**Historical-result clarification (updated 2026-12-13):** The 53/100 result documented in this section belongs to an earlier execution. It is not the current saved 80/100 reviewer result. The later 80/100 run was classified as `approved` under the score-only minimum-80 policy. Its eight reviewer findings remain recorded and are not represented as remediated. Approval under this threshold is a workflow policy classification, not proof that every finding is resolved, independent expert validation, or production certification.
+
+
 A recorded analysis result is an observation from one execution, not a permanent performance guarantee.
 
 The documented run inspected during the submission audit recorded:

@@ -138,9 +138,7 @@ Run the complete test suite with:
 ./.venv/bin/python -m pytest -q
 ```
 
-The latest verified focused test baseline recorded during the documentation audit was **36 passing tests** across the agent engine, critic agent, and quality guardrail test modules.
-
-This is a focused test result, not a claim that the entire collected test suite passes. Run the complete suite after changes before relying on a full-suite result.
+The latest verified full test-suite run recorded **209 passed, 1 skipped**. This was the full collected suite result following the 80-point approval-policy update. Re-run the complete suite after subsequent changes before relying on this count.
 
 ## Command-line analysis
 

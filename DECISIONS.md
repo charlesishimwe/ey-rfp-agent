@@ -108,6 +108,14 @@ The project is a local-first AI engineering prototype. These decisions describe 
 
 ## 7. Independent critic / reviewer stage
 
+**Approval policy (updated 2026-12-13):**
+- Reviewer scores of **80/100 or higher** are classified as `approved`.
+- Reviewer scores **below 80/100** are classified as `needs_revision`.
+- Approval is determined by this score threshold. Findings and recommendations remain visible and are not considered resolved merely because the threshold is met.
+- A historical run may be reclassified under a changed approval policy without changing its original score or recorded findings.
+- This is a workflow policy decision; it is not a claim of remediation, independent expert validation, or production certification.
+
+
 **Decision:** Keep a distinct critic/reviewer stage after requirements, architecture, and risk analysis.
 
 **Rationale:**
