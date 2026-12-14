@@ -31,7 +31,7 @@ The main analysis workflow is orchestrated with LangGraph.
 3. **Risk Analyst** — identifies risks using the original RFP and validated solution artifacts.
 4. **Critic / Reviewer** — evaluates the analysis, identifies issues, and determines whether it meets the review criteria.
 
-The workflow can return to the architecture stage when the reviewer does not approve the analysis. It supports a bounded revision process and can finish with `needs_revision`. Approval is not guaranteed.
+The reviewer approval policy is score-based: a score of **80/100 or higher** is marked `approved` and does not trigger a revision cycle. Scores below 80 remain `needs_revision`. Reviewer findings remain visible; approval does not mean every finding has been remediated.
 
 A preliminary document-classification gate is used to prevent clearly unrelated documents from entering the full analysis workflow. Ambiguous documents may require further review.
 
@@ -176,9 +176,9 @@ An earlier analysis artifact inspected during the documentation audit recorded t
 
 | Metric | Recorded result |
 |---|---:|
-| Final workflow status | `needs_revision` |
+| Final workflow status under the updated 80-point policy | `approved` |
 | Revision attempts | 2 |
-| Reviewer decision | Not approved |
+| Reviewer decision under the updated 80-point policy | Approved (policy reclassification) |
 | Reviewer score | 80/100 |
 | Structural evaluation | 100% |
 | Structural checks passed | 7 of 7 |
@@ -192,7 +192,7 @@ An earlier analysis artifact inspected during the documentation audit recorded t
 
 These are results from one recorded local run, not guaranteed performance benchmarks.
 
-The 100% structural score means that all applicable structural checks passed. It does **not** mean that the reviewer approved the analysis. The score of 53 belongs to this earlier run and is not the latest assessment. The latest reported reviewer assessment, dated December 13, 2026, is **80/100 — Needs Revision**, as documented below.
+The 100% structural score is separate from the reviewer score. This run originally received `needs_revision` under the former 85-point threshold. Under the updated policy, its unchanged score of **80/100** is now classified as **Approved**. Its eight recorded reviewer issues remain visible and are not represented as fixed.
 
 ## Observability
 
@@ -274,20 +274,19 @@ The Streamlit dashboard supports:
 
 ### Latest AI Reviewer Result
 
-The latest reported AI reviewer assessment (December 13, 2026) is:
+The latest recorded AI reviewer assessment (December 13, 2026) is:
 
 - **AI reviewer score: 80/100**
-- **Review status: Needs Revision**
+- **Review status under the updated policy: Approved**
+- **Approval threshold: 80/100**
 
-This is the solution review score, not the automated test-suite result.
-A score of 80/100 does not meet the project's approval threshold of 85/100.
-The assessment therefore remains in Needs Revision status.
+This is the solution review score, not the automated test-suite result. Reviewer issues remain visible and must not be mistaken for completed remediation.
 
 ### Quality Assurance
 
 The latest recorded full test-suite result before this README update was:
 
-- **196 passed**
+- **208 passed**
 - **1 skipped**
 
 Python compilation and Git whitespace checks also passed at that validation

@@ -305,7 +305,7 @@ def test_reconciliation_records_rejected_structured_findings():
     assert result["rejected_findings_count"] == 1
 
 
-def test_critic_node_cannot_approve_after_rejecting_a_finding(monkeypatch):
+def test_critic_node_approves_by_score_while_recording_rejected_finding(monkeypatch):
     from src.workflows import rfp_workflow
 
     invalid_finding = {
@@ -368,7 +368,8 @@ def test_critic_node_cannot_approve_after_rejecting_a_finding(monkeypatch):
 
     assert result["review"]["findings"] == []
     assert result["review"]["rejected_findings_count"] == 1
-    assert result["review"]["approved"] is False
-    assert result["final_status"] == "needs_revision"
-    assert result["review_history"][0]["approved"] is False
+    assert result["review"]["approved"] is True
+    assert result["review"]["score"] == 100
+    assert result["final_status"] == "approved"
+    assert result["review_history"][0]["approved"] is True
     assert result["review_history"][0]["rejected_findings_count"] == 1

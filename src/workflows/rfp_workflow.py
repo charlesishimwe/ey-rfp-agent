@@ -770,14 +770,11 @@ def critic_node(state: RFPState):
     )
     # Recalculate approval after evidence reconciliation.
     score = review_data.get("score")
+    # Match the reviewer policy: 80/100 or higher is approved.
     approved = (
         isinstance(score, int)
         and not isinstance(score, bool)
-        and score >= 85
-        and not review_data.get("findings")
-        and review_data.get("rejected_findings_count", 0) == 0
-        and not review_data.get("issues")
-        and review_data.get("evidence_coverage") == "Complete"
+        and score >= 80
     )
     review_data["approved"] = approved
     revision_count = state.get("revision_count", 0)

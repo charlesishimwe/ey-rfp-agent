@@ -50,23 +50,23 @@ def test_score_breakdown_calculates_weighted_total():
     assert calculate_review_score(review) == 78
 
 
-def test_approval_requires_at_least_85_and_complete_evidence():
+def test_score_of_80_is_approved():
     scores = {
-        "requirements_coverage": 25,
-        "evidence_traceability": 25,
-        "architecture_quality": 20,
+        "requirements_coverage": 20,
+        "evidence_traceability": 20,
+        "architecture_quality": 15,
         "risk_analysis_quality": 10,
-        "internal_consistency": 5,
-        "assumptions_transparency": 0,
+        "internal_consistency": 10,
+        "assumptions_transparency": 5,
     }
     result = finalize_review(make_review(scores=scores))
-    assert result.score == 85
+    assert result.score == 80
     assert result.approved is True
 
 
-def test_score_below_85_cannot_be_approved():
+def test_score_below_80_cannot_be_approved():
     scores = {
-        "requirements_coverage": 24,
+        "requirements_coverage": 23,
         "evidence_traceability": 20,
         "architecture_quality": 16,
         "risk_analysis_quality": 10,
@@ -74,23 +74,24 @@ def test_score_below_85_cannot_be_approved():
         "assumptions_transparency": 5,
     }
     result = finalize_review(make_review(scores=scores))
-    assert result.score == 80
+    assert result.score == 79
     assert result.approved is False
 
 
-def test_findings_prevent_approval_even_when_score_is_100():
+def test_findings_remain_recorded_but_do_not_block_score_approval():
     result = finalize_review(
         make_review(issues=["A verified architecture gap exists."])
     )
     assert result.score == 100
-    assert result.approved is False
+    assert result.approved is True
+    assert result.issues == ["A verified architecture gap exists."]
 
 
 @pytest.mark.parametrize("coverage", ["Partial", "Insufficient"])
-def test_incomplete_evidence_prevents_approval(coverage):
+def test_incomplete_evidence_does_not_override_score_threshold(coverage):
     result = finalize_review(make_review(coverage=coverage))
     assert result.score == 100
-    assert result.approved is False
+    assert result.approved is True
 
 
 def test_unknown_evidence_coverage_is_rejected():

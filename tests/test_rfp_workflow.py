@@ -93,6 +93,33 @@ FR-01: The solution must meet the stated project requirements.""")
     }
 
 
+def test_score_of_80_is_approved_without_revision_despite_findings(monkeypatch):
+    install_fake_agents(monkeypatch, [True])
+
+    def score_80_review(source_text, requirements, architecture, risks):
+        return fake_result({
+            "approved": False,
+            "score": 80,
+            "issues": ["A verified architecture gap remains."],
+            "findings": [],
+            "rejected_findings_count": 0,
+            "recommendations": ["Retain the documented gap."],
+            "evidence_coverage": "Complete",
+        })
+
+    monkeypatch.setattr(workflow, "review_solution", score_80_review)
+    result = workflow.run_rfp_workflow("""Request for Proposal
+Scope of Work
+Evaluation Criteria
+FR-01: The solution must meet the stated project requirements.""")
+
+    assert result["review"]["score"] == 80
+    assert result["review"]["approved"] is True
+    assert result["review"]["issues"] == ["A verified architecture gap remains."]
+    assert result["final_status"] == "approved"
+    assert result["revision_count"] == 0
+
+
 def test_rejected_review_triggers_one_revision(monkeypatch):
     calls = install_fake_agents(monkeypatch, [False, True])
 

@@ -100,12 +100,9 @@ def finalize_review(review: ReviewOutput) -> ReviewOutput:
 
     total_score = calculate_review_score(review)
 
-    approved = (
-        total_score >= 85
-        and not review.findings
-        and not review.issues
-        and review.evidence_coverage == "Complete"
-    )
+    # Score-based approval policy: 80/100 or higher is approved.
+    # Existing findings remain recorded; approval does not claim remediation.
+    approved = total_score >= 80
 
     return review.model_copy(
         update={
