@@ -21,6 +21,7 @@ from src.multi_rfp import run_multi_rfp
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT_ROOT = ROOT / "outputs" / "multi_rfp_batches"
+HISTORICAL_BATCH_REGISTRY = ROOT / "data" / "historical_batch_registry.json"
 LOG_ROOT = ROOT / "logs"
 MAX_BYTES = 20 * 1024 * 1024
 
@@ -723,31 +724,64 @@ def system_page():
 # ---------------------------------------------------------------------------
 
 def get_batch_history():
-    """Read persisted batch summaries; never infer a running process."""
+    """Read local batches and the single tracked historical cloud record."""
     history = []
+    by_id = {}
 
-    if not OUTPUT_ROOT.exists():
-        return history
+    if OUTPUT_ROOT.exists():
+        for folder in OUTPUT_ROOT.iterdir():
+            if not folder.is_dir():
+                continue
 
-    for folder in OUTPUT_ROOT.iterdir():
-        if not folder.is_dir():
-            continue
+            summary_path = folder / "batch_summary.json"
+            if not summary_path.is_file():
+                continue
 
-        summary_path = folder / "batch_summary.json"
-        if not summary_path.is_file():
-            continue
+            summary = read_json(summary_path)
+            if not isinstance(summary, dict) or not summary:
+                continue
 
-        summary = read_json(summary_path)
-        if not isinstance(summary, dict) or not summary:
-            continue
+            item = {
+                "batch_id": folder.name,
+                "path": folder,
+                "summary": summary,
+                "created_at": summary.get("created_at", ""),
+                "mtime": folder.stat().st_mtime,
+            }
+            history.append(item)
+            by_id[folder.name] = item
 
-        history.append({
-            "batch_id": folder.name,
-            "path": folder,
-            "summary": summary,
-            "created_at": summary.get("created_at", ""),
-            "mtime": folder.stat().st_mtime,
-        })
+    registry = read_json(HISTORICAL_BATCH_REGISTRY)
+    records = registry.get("batches", []) if isinstance(registry, dict) else []
+
+    if isinstance(records, list):
+        for record in records:
+            if not isinstance(record, dict):
+                continue
+
+            batch_id = record.get("batch_id")
+            summary = record.get("summary")
+
+            if not isinstance(batch_id, str) or not isinstance(summary, dict):
+                continue
+
+            if batch_id in by_id:
+                by_id[batch_id]["summary"].update({
+                    key: summary[key]
+                    for key in ("policy_approval", "policy_threshold", "policy_note")
+                    if key in summary
+                })
+                continue
+
+            item = {
+                "batch_id": batch_id,
+                "path": OUTPUT_ROOT / batch_id,
+                "summary": summary,
+                "created_at": record.get("created_at", summary.get("created_at", "")),
+                "mtime": 0,
+            }
+            history.append(item)
+            by_id[batch_id] = item
 
     history.sort(
         key=lambda item: (
