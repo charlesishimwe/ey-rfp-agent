@@ -138,7 +138,7 @@ Run the complete test suite with:
 ./.venv/bin/python -m pytest -q
 ```
 
-The latest verified full test-suite run recorded **209 passed, 1 skipped**. This was the full collected suite result following the 80-point approval-policy update. Re-run the complete suite after subsequent changes before relying on this count.
+The latest verified full test-suite run recorded **220 passed, 1 skipped**. This was the full collected suite result following the 80-point approval-policy update. Re-run the complete suite after subsequent changes before relying on this count.
 
 ## Command-line analysis
 
@@ -176,7 +176,8 @@ An earlier analysis artifact inspected during the documentation audit recorded t
 |---|---:|
 | Final workflow status under the updated 80-point policy | `approved` |
 | Revision attempts | 2 |
-| Reviewer decision under the updated 80-point policy | Approved (policy reclassification) |
+| Original AI reviewer decision | `needs_revision` (`reviewer_approved: false`) |
+| Updated administrative policy classification | Approved (80/100 threshold) |
 | Reviewer score | 80/100 |
 | Structural evaluation | 100% |
 | Structural checks passed | 7 of 7 |
@@ -190,7 +191,7 @@ An earlier analysis artifact inspected during the documentation audit recorded t
 
 These are results from one recorded local run, not guaranteed performance benchmarks.
 
-The 100% structural score is separate from the reviewer score. This run originally received `needs_revision` under the former 85-point threshold. Under the updated policy, its unchanged score of **80/100** is now classified as **Approved**. Its eight recorded reviewer issues remain visible and are not represented as fixed.
+The 100% structural score is separate from the reviewer score. The original AI reviewer decision remains `needs_revision` with `reviewer_approved: false`. The updated administrative policy classifies the unchanged score of **80/100** as **Approved** because it meets the 80-point threshold. This policy reclassification does not rewrite the original reviewer decision or mean that its eight recorded findings have been remediated.
 
 ## Observability
 
@@ -275,21 +276,20 @@ The Streamlit dashboard supports:
 The latest recorded AI reviewer assessment (December 13, 2026) is:
 
 - **AI reviewer score: 80/100**
-- **Review status under the updated policy: Approved**
+- **Administrative policy classification: Approved** (80/100 threshold met)
+- **Original AI reviewer decision: `needs_revision`** (`reviewer_approved: false`)
 - **Approval threshold: 80/100**
 
 This is the solution review score, not the automated test-suite result. Reviewer issues remain visible and must not be mistaken for completed remediation.
 
 ### Quality Assurance
 
-The latest recorded full test-suite result before this README update was:
+The latest verified full test-suite result before this documentation-only update was:
 
-- **208 passed**
-- **1 skipped**
+- **220 passed**
+- **1 skipped** (optional live Ollama integration test)
 
-Python compilation and Git whitespace checks also passed at that validation
-point. These results describe that validation run, not a guarantee about
-future changes.
+These results describe that validation run, not a guarantee about future changes. Re-run the suite after subsequent code changes.
 
 ### Project Repository
 
@@ -297,3 +297,13 @@ Source code, tests, prompts, and project documentation are maintained in
 the GitHub repository:
 
 https://github.com/charlesishimwe/ey-rfp-agent
+
+## Current verified assessment status
+
+- AI reviewer score: **80/100**.
+- Original AI reviewer decision: **Needs Revision** (`needs_revision`).
+- Original reviewer approval flag: **false** (`reviewer_approved: false`).
+- Updated administrative policy classification: **Approved**, because the score meets the 80/100 threshold.
+- Structural evaluation: **100% (7/7 checks)**. This measures structural checks and does not establish semantic correctness or override the original reviewer decision.
+- Latest verified automated test suite: **220 passed, 1 skipped**. The skipped test is the optional live Ollama integration test.
+- The administrative policy classification does not change the original reviewer fields or establish that the eight recorded findings have been remediated.

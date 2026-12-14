@@ -106,8 +106,7 @@ The following capabilities should be treated as requiring additional validation 
 
 ## 9. Demonstration result interpretation
 
-**Historical-result clarification (updated 2026-12-13):** The 53/100 result documented in this section belongs to an earlier execution. It is not the current saved 80/100 reviewer result. The later 80/100 run was classified as `approved` under the score-only minimum-80 policy. Its eight reviewer findings remain recorded and are not represented as remediated. Approval under this threshold is a workflow policy classification, not proof that every finding is resolved, independent expert validation, or production certification.
-
+**Historical-result clarification (updated 2026-12-13):** The 53/100 result listed below is an earlier execution and is distinct from the later recorded 80/100 run. For the 80/100 run, the original AI reviewer decision remains `needs_revision` with `reviewer_approved: false`. A separate administrative policy classifies scores of 80/100 or higher as `approved`. That policy classification does not rewrite the original reviewer decision or mean that the eight recorded findings have been remediated. It is not independent expert validation or production certification.
 
 A recorded analysis result is an observation from one execution, not a permanent performance guarantee.
 
@@ -128,3 +127,13 @@ RFPILOT AI is an AI engineering prototype and decision-support tool.
 Users remain responsible for validating generated requirements, architecture proposals, risks, assumptions, legal interpretations, security implications, and final procurement decisions.
 
 The application must not be treated as an autonomous authority for bid/no-bid decisions, contractual commitments, compliance certification, or production architecture approval.
+
+## Current verified assessment status
+
+- AI reviewer score: **80/100**.
+- Original AI reviewer decision: **Needs Revision** (`needs_revision`).
+- Original reviewer approval flag: **false** (`reviewer_approved: false`).
+- Updated administrative policy classification: **Approved**, because the score meets the 80/100 threshold.
+- Structural evaluation: **100% (7/7 checks)**. This measures structural checks and does not establish semantic correctness or override the original reviewer decision.
+- Latest verified automated test suite: **220 passed, 1 skipped**. The skipped test is the optional live Ollama integration test.
+- The administrative policy classification does not change the original reviewer fields or establish that the eight recorded findings have been remediated.
