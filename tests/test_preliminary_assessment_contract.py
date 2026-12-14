@@ -101,3 +101,70 @@ def test_valid_assessment_can_be_serialized(valid_assessment):
     assert result["security_signals"] == 3
     assert result["evaluation_signals"] == 1
     assert result["status"] == "ready"
+
+
+def test_nested_signal_categories_reject_unknown_keys(valid_assessment):
+    invalid = {
+        **valid_assessment,
+        "signals": {
+            **valid_assessment["signals"],
+            "unverified_category": 3,
+        },
+    }
+
+    with pytest.raises(ValidationError):
+        PreliminaryAssessment.model_validate(invalid)
+
+
+def test_nested_signal_categories_reject_missing_keys(valid_assessment):
+    invalid_signals = dict(valid_assessment["signals"])
+    invalid_signals.pop("deadlines")
+    invalid = {**valid_assessment, "signals": invalid_signals}
+
+    with pytest.raises(ValidationError):
+        PreliminaryAssessment.model_validate(invalid)
+
+
+def test_nested_signal_categories_reject_negative_values(valid_assessment):
+    invalid_signals = {
+        **valid_assessment["signals"],
+        "deadlines": -1,
+    }
+    invalid = {**valid_assessment, "signals": invalid_signals}
+
+    with pytest.raises(ValidationError):
+        PreliminaryAssessment.model_validate(invalid)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("requirements_signals", 99),
+        ("deadline_signals", 99),
+        ("security_signals", 99),
+        ("evaluation_signals", 99),
+        ("characters_checked", 999),
+        ("status", "needs_review"),
+    ],
+)
+def test_inconsistent_assessment_metrics_are_rejected(
+    valid_assessment, field, value
+):
+    invalid = {**valid_assessment, field: value}
+
+    with pytest.raises(ValidationError):
+        PreliminaryAssessment.model_validate(invalid)
+
+
+def test_negative_page_count_is_rejected(valid_assessment):
+    invalid = {**valid_assessment, "pages": -1}
+
+    with pytest.raises(ValidationError):
+        PreliminaryAssessment.model_validate(invalid)
+
+
+def test_valid_assessment_serializes_nested_signals_as_dictionary(valid_assessment):
+    result = PreliminaryAssessment.model_validate(valid_assessment).model_dump()
+
+    assert result["signals"] == valid_assessment["signals"]
+    assert isinstance(result["signals"], dict)
