@@ -22,6 +22,7 @@ from src.multi_rfp import run_multi_rfp
 ROOT = Path(__file__).resolve().parent
 OUTPUT_ROOT = ROOT / "outputs" / "multi_rfp_batches"
 HISTORICAL_BATCH_REGISTRY = ROOT / "data" / "historical_batch_registry.json"
+HISTORICAL_BATCH_ARTIFACTS = ROOT / "data" / "historical_batch_artifacts"
 LOG_ROOT = ROOT / "logs"
 MAX_BYTES = 20 * 1024 * 1024
 
@@ -775,7 +776,7 @@ def get_batch_history():
 
             item = {
                 "batch_id": batch_id,
-                "path": OUTPUT_ROOT / batch_id,
+                "path": HISTORICAL_BATCH_ARTIFACTS / batch_id,
                 "summary": summary,
                 "created_at": record.get("created_at", summary.get("created_at", "")),
                 "mtime": 0,

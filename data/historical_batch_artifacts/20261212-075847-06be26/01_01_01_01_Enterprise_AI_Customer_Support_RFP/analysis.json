@@ -1,0 +1,1093 @@
+{
+  "project": "RFPilot AI",
+  "document": {
+    "filename": "01_01_01_Enterprise_AI_Customer_Support_RFP.pdf",
+    "document_id": "b149f63f0645bf0c1720db324116dafd8154464927cdd40dbbfc4514eb678671",
+    "file_type": "pdf",
+    "page_count": 10,
+    "character_count": 13766,
+    "chunk_count": 13
+  },
+  "analysis_timestamp": "2026-12-12T13:26:28.669600+00:00",
+  "requirements": {
+    "project_name": "Enterprise AI Customer Support Platform",
+    "objective": "Design, implement and support an Enterprise AI Customer Support Platform for ABC Financial Services",
+    "requirements": [
+      {
+        "requirement_id": "FR-01",
+        "category": "functional",
+        "description": "The platform must provide user-facing experiences in both English and French.",
+        "priority": "high",
+        "evidence": "The platform must provide user-facing experiences in both English and French.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "FR-02",
+        "category": "functional",
+        "description": "The platform must provide a web-based chat interface that supports desktop and mobile browsers.",
+        "priority": "high",
+        "evidence": "The platform must provide a web-based chat interface that supports desktop and mobile browsers.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "FR-03",
+        "category": "functional",
+        "description": "Authorized administrators must be able to upload and manage PDF and Microsoft Word documents.",
+        "priority": "high",
+        "evidence": "Authorized administrators must be able to upload and manage PDF and Microsoft Word documents.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "FR-04",
+        "category": "functional",
+        "description": "The platform must retrieve information from approved knowledge sources before generating grounded answers.",
+        "priority": "high",
+        "evidence": "The platform must retrieve information from approved knowledge sources before generating grounded answers.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "FR-05",
+        "category": "functional",
+        "description": "Answers must include source references that allow users or agents to identify the supporting document or passage.",
+        "priority": "high",
+        "evidence": "Answers must include source references that allow users or agents to identify the supporting document or passage.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "FR-06",
+        "category": "functional",
+        "description": "The platform must provide a safe fallback when relevant evidence is unavailable and must not fabricate policy or product information.",
+        "priority": "high",
+        "evidence": "The platform must provide a safe fallback when relevant evidence is unavailable and must not fabricate policy or product information.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "FR-07",
+        "category": "functional",
+        "description": "The platform must allow users to request or trigger escalation to a human support representative.",
+        "priority": "high",
+        "evidence": "The platform must allow users to request or trigger escalation to a human support representative.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "FR-08",
+        "category": "functional",
+        "description": "Administrators must be able to remove or replace documents and initiate re-indexing.",
+        "priority": "high",
+        "evidence": "Administrators must be able to remove or replace documents and initiate re-indexing.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "FR-09",
+        "category": "functional",
+        "description": "The platform should support configurable conversation feedback, such as helpful/not helpful.",
+        "priority": "medium",
+        "evidence": "The platform should support configurable conversation feedback, such as helpful/not helpful.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "FR-10",
+        "category": "functional",
+        "description": "The platform should provide search and filtering over conversation and operational analytics, subject to access permissions.",
+        "priority": "medium",
+        "evidence": "The platform should provide search and filtering over conversation and operational analytics, subject to access permissions.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "FR-11",
+        "category": "functional",
+        "description": "The platform must maintain conversation context during an active session without exposing one user's conversation to another.",
+        "priority": "high",
+        "evidence": "The platform must maintain conversation context during an active session without exposing one user's conversation to another.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "FR-12",
+        "category": "functional",
+        "description": "The platform must provide an administrative method to configure approved knowledge sources and supported languages. 5. Non-functional and technical requirements ID Priority Requirement",
+        "priority": "high",
+        "evidence": "The platform must provide an administrative method to configure approved knowledge sources and supported languages. 5. Non-functional and technical requirements ID Priority Requirement",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "NFR-01",
+        "category": "non_functional",
+        "description": "The solution must encrypt data in transit using current industry-standard TLS and encrypt stored sensitive data using strong encryption.",
+        "priority": "high",
+        "evidence": "The solution must encrypt data in transit using current industry-standard TLS and encrypt stored sensitive data using strong encryption.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "NFR-02",
+        "category": "non_functional",
+        "description": "The solution must enforce role-based access control for administrative and operational functions.",
+        "priority": "high",
+        "evidence": "The solution must enforce role-based access control for administrative and operational functions.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "NFR-03",
+        "category": "non_functional",
+        "description": "The supplier must describe data residency, hosting regions, subprocessors, retention, deletion and backup arrangements.",
+        "priority": "high",
+        "evidence": "The supplier must describe data residency, hosting regions, subprocessors, retention, deletion and backup arrangements.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "NFR-04",
+        "category": "non_functional",
+        "description": "The service should target 99.9% monthly availability, excluding agreed maintenance windows; the supplier must state its proposed service level.",
+        "priority": "high",
+        "evidence": "The service should target 99.9% monthly availability, excluding agreed maintenance windows; the supplier must state its proposed service level.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "NFR-05",
+        "category": "non_functional",
+        "description": "Under the proposed normal operating load, 95% of chat responses should be returned within 5 seconds, excluding unusually long upstream processing; the supplier must explain its measurement method.",
+        "priority": "high",
+        "evidence": "Under the proposed normal operating load, 95% of chat responses should be returned within 5 seconds, excluding unusually long upstream processing; the supplier must explain its measurement method.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "NFR-06",
+        "category": "non_functional",
+        "description": "The platform must produce audit logs for administrative actions, document changes and relevant security events.",
+        "priority": "high",
+        "evidence": "The platform must produce audit logs for administrative actions, document changes and relevant security events.",
+        "source_page": 3
+      },
+      {
+        "requirement_id": "NFR-07",
+        "category": "non_functional",
+        "description": "The supplier must document backup, recovery, business continuity and incident response procedures.",
+        "priority": "high",
+        "evidence": "The supplier must document backup, recovery, business continuity and incident response procedures.",
+        "source_page": 4
+      },
+      {
+        "requirement_id": "NFR-08",
+        "category": "non_functional",
+        "description": "The solution should scale to at least 200 concurrent sessions, with the proposed assumptions and load-test evidence documented.",
+        "priority": "medium",
+        "evidence": "The solution should scale to at least 200 concurrent sessions, with the proposed assumptions and load-test evidence documented.",
+        "source_page": 4
+      },
+      {
+        "requirement_id": "NFR-09",
+        "category": "non_functional",
+        "description": "The solution must support accessibility practices aligned with WCAG 2.1 AA for the user interface.",
+        "priority": "high",
+        "evidence": "The solution must support accessibility practices aligned with WCAG 2.1 AA for the user interface.",
+        "source_page": 4
+      },
+      {
+        "requirement_id": "NFR-10",
+        "category": "non_functional",
+        "description": "The supplier must identify applicable privacy and security obligations and explain how the proposed solution supports the client's compliance responsibilities.",
+        "priority": "high",
+        "evidence": "The supplier must identify applicable privacy and security obligations and explain how the proposed solution supports the client's compliance responsibilities.",
+        "source_page": 4
+      }
+    ],
+    "assumptions": [
+      "requirement_id: None"
+    ]
+  },
+  "architecture": {
+    "solution_overview": "Design, implement and support an Enterprise AI Customer Support Platform for ABC Financial Services",
+    "components": [
+      {
+        "name": "Web Client",
+        "responsibility": "Provide user-facing experiences in both English and French",
+        "technology": "Browser-based frontend",
+        "rationale": "To meet the requirement FR-01, a browser-based frontend is proposed to provide a user-friendly interface for users to interact with the platform.",
+        "requirement_ids": [
+          "FR-01"
+        ],
+        "decision_status": "proposed",
+        "implementation_evidence": "Proposed browser-based frontend with language detection and bilingual interface text.",
+        "assumptions": [],
+        "source_requirement_evidence": [
+          "FR-01: The platform must provide user-facing experiences in both English and French."
+        ]
+      },
+      {
+        "name": "API/Application Service",
+        "responsibility": "Provide a web-based chat interface that supports desktop and mobile browsers",
+        "technology": "API-based service",
+        "rationale": "To meet the requirement FR-02, an API-based service is proposed to provide a scalable and secure chat interface.",
+        "requirement_ids": [
+          "FR-02"
+        ],
+        "decision_status": "proposed",
+        "implementation_evidence": "Proposed API-based service with request validation and session handling.",
+        "assumptions": [],
+        "source_requirement_evidence": [
+          "FR-02: The platform must provide a web-based chat interface that supports desktop and mobile browsers."
+        ]
+      },
+      {
+        "name": "Identity and Authorization Control",
+        "responsibility": "Enforce role-based access control for administrative and operational functions",
+        "technology": "Identity and access management system",
+        "rationale": "To meet the requirement NFR-01, an identity and access management system is proposed to enforce role-based access control.",
+        "requirement_ids": [
+          "NFR-01"
+        ],
+        "decision_status": "proposed",
+        "implementation_evidence": "Proposed identity and access management system with authentication and authorization enforcement.",
+        "assumptions": [],
+        "source_requirement_evidence": [
+          "NFR-01: The solution must encrypt data in transit using current industry-standard TLS and encrypt stored sensitive data using strong encryption."
+        ]
+      },
+      {
+        "name": "Document Ingestion/Indexing Pipeline",
+        "responsibility": "Upload and manage PDF and Microsoft Word documents",
+        "technology": "Document ingestion and indexing system",
+        "rationale": "To meet the requirement FR-03, a document ingestion and indexing system is proposed to handle document uploads and management.",
+        "requirement_ids": [
+          "FR-03"
+        ],
+        "decision_status": "proposed",
+        "implementation_evidence": "Proposed document ingestion and indexing system with parsing and extraction.",
+        "assumptions": [],
+        "source_requirement_evidence": [
+          "FR-03: Authorized administrators must be able to upload and manage PDF and Microsoft Word documents."
+        ]
+      },
+      {
+        "name": "Retrieval Service",
+        "responsibility": "Retrieve information from approved knowledge sources",
+        "technology": "Retrieval service with vector search",
+        "rationale": "To meet the requirement FR-04, a retrieval service with vector search is proposed to retrieve information from approved knowledge sources.",
+        "requirement_ids": [
+          "FR-04"
+        ],
+        "decision_status": "proposed",
+        "implementation_evidence": "Proposed retrieval service with vector search and passage retrieval.",
+        "assumptions": [],
+        "source_requirement_evidence": [
+          "FR-04: The platform must retrieve information from approved knowledge sources before generating grounded answers."
+        ]
+      },
+      {
+        "name": "Escalation/Human-Handoff Service",
+        "responsibility": "Provide a safe fallback when relevant evidence is unavailable",
+        "technology": "Escalation detection and human review service",
+        "rationale": "To meet the requirement FR-05, an escalation detection and human review service is proposed to provide a safe fallback when relevant evidence is unavailable.",
+        "requirement_ids": [
+          "FR-05"
+        ],
+        "decision_status": "proposed",
+        "implementation_evidence": "Proposed escalation detection and human review service with language detection and bilingual interface text.",
+        "assumptions": [],
+        "source_requirement_evidence": [
+          "FR-05: Answers must include source references that allow users or agents to identify the supporting document or passage."
+        ]
+      },
+      {
+        "name": "Operational Telemetry/Security Controls",
+        "responsibility": "Provide audit logs for administrative actions, document changes and relevant security events",
+        "technology": "Telemetry and security monitoring system",
+        "rationale": "To meet the requirement NFR-06, an operational telemetry and security monitoring system is proposed to provide audit logs for administrative actions, document changes and relevant security events.",
+        "requirement_ids": [
+          "NFR-06"
+        ],
+        "decision_status": "proposed",
+        "implementation_evidence": "Proposed telemetry and security monitoring system with structured logs and request correlation.",
+        "assumptions": [],
+        "source_requirement_evidence": [
+          "NFR-06: The platform must produce audit logs for administrative actions, document changes and relevant security events."
+        ]
+      },
+      {
+        "name": "RFP Requirement Traceability Register",
+        "responsibility": "Coverage index only. It records source requirements and whether the proposed architecture explicitly maps them. FR-01 [Mapped]: The platform must provide user-facing experiences in both English and French. FR-02 [Mapped]: The platform must provide a web-based chat interface that supports desktop and mobile browsers. FR-03 [Mapped]: Authorized administrators must be able to upload and manage PDF and Microsoft Word documents. FR-04 [Mapped]: The platform must retrieve information from approved knowledge sources before generating grounded answers. FR-05 [Mapped]: Answers must include source references that allow users or agents to identify the supporting document or passage. FR-06 [UNMAPPED]: The platform must provide a safe fallback when relevant evidence is unavailable and must not fabricate policy or product information. FR-07 [UNMAPPED]: The platform must allow users to request or trigger escalation to a human support representative. FR-08 [UNMAPPED]: Administrators must be able to remove or replace documents and initiate re-indexing. FR-09 [UNMAPPED]: The platform should support configurable conversation feedback, such as helpful/not helpful. FR-10 [UNMAPPED]: The platform should provide search and filtering over conversation and operational analytics, subject to access permissions. FR-11 [UNMAPPED]: The platform must maintain conversation context during an active session without exposing one user's conversation to another. FR-12 [UNMAPPED]: The platform must provide an administrative method to configure approved knowledge sources and supported languages. 5. Non-functional and technical requirements ID Priority Requirement NFR-01 [Mapped]: The solution must encrypt data in transit using current industry-standard TLS and encrypt stored sensitive data using strong encryption. NFR-02 [UNMAPPED]: The solution must enforce role-based access control for administrative and operational functions. NFR-03 [UNMAPPED]: The supplier must describe data residency, hosting regions, subprocessors, retention, deletion and backup arrangements. NFR-04 [UNMAPPED]: The service should target 99.9% monthly availability, excluding agreed maintenance windows; the supplier must state its proposed service level. NFR-05 [UNMAPPED]: Under the proposed normal operating load, 95% of chat responses should be returned within 5 seconds, excluding unusually long upstream processing; the supplier must explain its measurement method. NFR-06 [Mapped]: The platform must produce audit logs for administrative actions, document changes and relevant security events. NFR-07 [UNMAPPED]: The supplier must document backup, recovery, business continuity and incident response procedures. NFR-08 [UNMAPPED]: The solution should scale to at least 200 concurrent sessions, with the proposed assumptions and load-test evidence documented. NFR-09 [UNMAPPED]: The solution must support accessibility practices aligned with WCAG 2.1 AA for the user interface. NFR-10 [UNMAPPED]: The supplier must identify applicable privacy and security obligations and explain how the proposed solution supports the client's compliance responsibilities.",
+        "technology": "Architecture traceability record",
+        "rationale": "Makes missing requirement mappings visible without inventing implementation components.",
+        "requirement_ids": [],
+        "decision_status": "proposed",
+        "implementation_evidence": "Requirement descriptions are taken from the validated requirements analysis. This register is not implementation proof.",
+        "assumptions": []
+      }
+    ],
+    "implementation_phases": [
+      "Design and develop the proposed architecture",
+      "Test and validate the proposed architecture",
+      "Deploy and maintain the proposed architecture"
+    ],
+    "design_tradeoffs": [
+      "Trade-off between scalability and performance",
+      "Trade-off between security and usability"
+    ]
+  },
+  "risks": {
+    "risks": [
+      {
+        "risk_id": "RISK-001",
+        "category": "security_privacy",
+        "description": "The platform must encrypt data in transit using current industry-standard TLS and encrypt stored sensitive data using strong encryption. However, the proposed architecture does not explicitly address this requirement, and the supplier must document backup, recovery, business continuity and incident response procedures. This could lead to non-compliance with client requirements, negatively impacting security and privacy.",
+        "likelihood": "medium",
+        "impact": "high",
+        "mitigation": "Implement a robust encryption mechanism, document backup and recovery procedures, and ensure compliance with industry-standard security protocols.",
+        "evidence_or_assumption": "NFR-01: The solution must encrypt data in transit using current industry-standard TLS and encrypt stored sensitive data using strong encryption."
+      },
+      {
+        "risk_id": "RISK-002",
+        "category": "operational_cost",
+        "description": "The solution must target 99.9% monthly availability, excluding agreed maintenance windows; the supplier must state its proposed service level. However, the proposed architecture does not explicitly address this requirement, and the supplier must provide clear documentation of their assumptions and load-test evidence for this requirement. This could lead to scalability issues, negatively impacting user experience.",
+        "likelihood": "low",
+        "impact": "medium",
+        "mitigation": "Implement a robust monitoring and alerting system, provide clear documentation of assumptions and load-test evidence, and ensure compliance with industry-standard availability protocols.",
+        "evidence_or_assumption": "NFR-04: The service should target 99.9% monthly availability, excluding agreed maintenance windows; the supplier must state its proposed service level."
+      },
+      {
+        "risk_id": "RISK-003",
+        "category": "delivery",
+        "description": "The supplier must document backup, recovery, business continuity and incident response procedures. However, the proposed architecture does not explicitly address this requirement, and the supplier must provide clear documentation of their assumptions and load-test evidence for this requirement. This could lead to delivery risks, negatively impacting the project timeline.",
+        "likelihood": "medium",
+        "impact": "high",
+        "mitigation": "Implement a robust backup and recovery system, provide clear documentation of assumptions and load-test evidence, and ensure compliance with industry-standard business continuity protocols.",
+        "evidence_or_assumption": "NFR-07: The supplier must document backup, recovery, business continuity and incident response procedures."
+      },
+      {
+        "risk_id": "RISK-004",
+        "category": "security_privacy",
+        "description": "The supplier must identify applicable privacy and security obligations and explain how the proposed solution supports the client's compliance responsibilities. However, the proposed architecture does not explicitly address this requirement, and the supplier must provide clear documentation of their privacy and security obligations for this requirement. This could lead to non-compliance with client requirements, negatively impacting security and privacy.",
+        "likelihood": "low",
+        "impact": "medium",
+        "mitigation": "Implement a robust privacy and security framework, provide clear documentation of privacy and security obligations, and ensure compliance with industry-standard security protocols.",
+        "evidence_or_assumption": "NFR-10: The supplier must identify applicable privacy and security obligations and explain how the proposed solution supports the client's compliance responsibilities."
+      },
+      {
+        "risk_id": "RISK-005",
+        "category": "operational_cost",
+        "description": "The solution must support accessibility practices aligned with WCAG 2.1 AA for the user interface. However, the proposed architecture does not explicitly address this requirement, and the supplier must provide clear documentation of their assumptions and load-test evidence for this requirement. This could lead to accessibility issues, negatively impacting user experience.",
+        "likelihood": "medium",
+        "impact": "high",
+        "mitigation": "Implement a robust accessibility framework, provide clear documentation of assumptions and load-test evidence, and ensure compliance with industry-standard accessibility protocols.",
+        "evidence_or_assumption": "NFR-09: The solution must support accessibility practices aligned with WCAG 2.1 AA for the user interface."
+      }
+    ]
+  },
+  "review": {
+    "approved": false,
+    "score": 80,
+    "issues": [
+      {
+        "issue_id": 1,
+        "description": "The proposed architecture does not explicitly address the requirement FR-01: The platform must provide user-facing experiences in both English and French.",
+        "consequence": "Non-compliance with client requirements, negatively impacting user experience.",
+        "gap": "Implementation of a robust bilingual interface"
+      },
+      {
+        "issue_id": 2,
+        "description": "The proposed architecture does not explicitly address the requirement FR-02: The platform must provide a web-based chat interface that supports desktop and mobile browsers.",
+        "consequence": "Non-compliance with client requirements, negatively impacting user experience.",
+        "gap": "Implementation of a robust API-based service"
+      },
+      {
+        "issue_id": 3,
+        "description": "The proposed architecture does not explicitly address the requirement FR-03: Authorized administrators must be able to upload and manage PDF and Microsoft Word documents.",
+        "consequence": "Non-compliance with client requirements, negatively impacting document management.",
+        "gap": "Implementation of a robust document ingestion and indexing system"
+      },
+      {
+        "issue_id": 4,
+        "description": "The proposed architecture does not explicitly address the requirement FR-04: The platform must retrieve information from approved knowledge sources before generating grounded answers.",
+        "consequence": "Non-compliance with client requirements, negatively impacting answer quality.",
+        "gap": "Implementation of a robust retrieval service"
+      },
+      {
+        "issue_id": 5,
+        "description": "The proposed architecture does not explicitly address the requirement FR-05: Answers must include source references that allow users or agents to identify the supporting document or passage.",
+        "consequence": "Non-compliance with client requirements, negatively impacting answer quality.",
+        "gap": "Implementation of a robust answer generation mechanism"
+      },
+      {
+        "issue_id": 6,
+        "description": "The proposed architecture does not explicitly address the requirement FR-06: The platform must provide a safe fallback when relevant evidence is unavailable and must not fabricate policy or product information.",
+        "consequence": "Non-compliance with client requirements, negatively impacting user experience.",
+        "gap": "Implementation of a robust escalation detection and human review service"
+      },
+      {
+        "issue_id": 7,
+        "description": "The proposed architecture does not explicitly address the requirement FR-07: The platform must allow users to request or trigger escalation to a human support representative.",
+        "consequence": "Non-compliance with client requirements, negatively impacting user experience.",
+        "gap": "Implementation of a robust escalation detection and human review service"
+      },
+      {
+        "issue_id": 8,
+        "description": "The proposed architecture does not explicitly address the requirement FR-08: Administrators must be able to remove or replace documents and initiate re-indexing.",
+        "consequence": "Non-compliance with client requirements, negatively impacting document management.",
+        "gap": "Implementation of a robust document ingestion and indexing system"
+      }
+    ],
+    "recommendations": [
+      {
+        "recommendation_id": 1,
+        "description": "Implement a robust bilingual interface to address the requirement FR-01.",
+        "consequence": "Non-compliance with client requirements, negatively impacting user experience."
+      },
+      {
+        "recommendation_id": 2,
+        "description": "Implement a robust API-based service to address the requirement FR-02.",
+        "consequence": "Non-compliance with client requirements, negatively impacting user experience."
+      },
+      {
+        "recommendation_id": 3,
+        "description": "Implement a robust document ingestion and indexing system to address the requirement FR-03.",
+        "consequence": "Non-compliance with client requirements, negatively impacting document management."
+      },
+      {
+        "recommendation_id": 4,
+        "description": "Implement a robust retrieval service to address the requirement FR-04.",
+        "consequence": "Non-compliance with client requirements, negatively impacting answer quality."
+      },
+      {
+        "recommendation_id": 5,
+        "description": "Implement a robust answer generation mechanism to address the requirement FR-05.",
+        "consequence": "Non-compliance with client requirements, negatively impacting answer quality."
+      },
+      {
+        "recommendation_id": 6,
+        "description": "Implement a robust escalation detection and human review service to address the requirement FR-06.",
+        "consequence": "Non-compliance with client requirements, negatively impacting user experience."
+      },
+      {
+        "recommendation_id": 7,
+        "description": "Implement a robust escalation detection and human review service to address the requirement FR-07.",
+        "consequence": "Non-compliance with client requirements, negatively impacting user experience."
+      },
+      {
+        "recommendation_id": 8,
+        "description": "Implement a robust document ingestion and indexing system to address the requirement FR-08.",
+        "consequence": "Non-compliance with client requirements, negatively impacting document management."
+      }
+    ],
+    "evidence_coverage": "Complete",
+    "score_breakdown": {
+      "requirements_coverage": 20,
+      "evidence_traceability": 20,
+      "architecture_quality": 15,
+      "risk_analysis_quality": 10,
+      "internal_consistency": 10,
+      "assumptions_transparency": 5
+    }
+  },
+  "review_history": [
+    {
+      "review_number": 1,
+      "revision_count": 0,
+      "score": 53,
+      "approved": false,
+      "evidence_coverage": "Insufficient",
+      "score_breakdown": {
+        "requirements_coverage": 12,
+        "evidence_traceability": 15,
+        "architecture_quality": 10,
+        "risk_analysis_quality": 8,
+        "internal_consistency": 5,
+        "assumptions_transparency": 3
+      },
+      "issues": [
+        {
+          "issue_id": 1,
+          "description": "The proposed architecture does not explicitly map the requirement FR-01: The platform must provide user-facing experiences in both English and French.",
+          "consequence": "The requirement is not fully addressed, which may lead to inconsistent user experiences.",
+          "recommendation": "The supplier should explicitly map the requirement FR-01 in the architecture."
+        },
+        {
+          "issue_id": 2,
+          "description": "The component 'API/Application Service' does not have a clear responsibility for handling API requests and providing access to knowledge sources.",
+          "consequence": "The component's behavior is not well-defined, which may lead to confusion and errors.",
+          "recommendation": "The supplier should clarify the component's responsibility for handling API requests and providing access to knowledge sources."
+        },
+        {
+          "issue_id": 3,
+          "description": "The risk RISK-001 is not fully addressed, as the proposed architecture depends on an escalation destination or external system without clear documentation.",
+          "consequence": "The risk is not fully mitigated, which may lead to delivery risks and potential delays.",
+          "recommendation": "The supplier should provide clear documentation for the proposed architecture and its dependencies."
+        },
+        {
+          "issue_id": 4,
+          "description": "The component 'Document Ingestion/Indexing Pipeline' does not have a clear responsibility for ingesting and indexing documents for search and retrieval.",
+          "consequence": "The component's behavior is not well-defined, which may lead to confusion and errors.",
+          "recommendation": "The supplier should clarify the component's responsibility for ingesting and indexing documents for search and retrieval."
+        },
+        {
+          "issue_id": 5,
+          "description": "The risk RISK-002 is not fully addressed, as the proposed solution may require significant resources and infrastructure without clear documentation.",
+          "consequence": "The risk is not fully mitigated, which may lead to operational costs and potential financial risks.",
+          "recommendation": "The supplier should provide clear documentation for the proposed solution and its resource requirements."
+        },
+        {
+          "issue_id": 6,
+          "description": "The component 'Operational Telemetry/Security Controls' does not have a clear responsibility for monitoring and controlling operational security and telemetry.",
+          "consequence": "The component's behavior is not well-defined, which may lead to confusion and errors.",
+          "recommendation": "The supplier should clarify the component's responsibility for monitoring and controlling operational security and telemetry."
+        },
+        {
+          "issue_id": 7,
+          "description": "The risk RISK-003 is not fully addressed, as the proposed solution should target 99.9% monthly availability without clear documentation.",
+          "consequence": "The risk is not fully mitigated, which may lead to availability risks and potential delays.",
+          "recommendation": "The supplier should provide clear documentation for the proposed solution and its availability requirements."
+        },
+        {
+          "issue_id": 8,
+          "description": "The component 'Escalation/Human-Handoff Service' does not have a clear responsibility for handling human escalation requests.",
+          "consequence": "The component's behavior is not well-defined, which may lead to confusion and errors.",
+          "recommendation": "The supplier should clarify the component's responsibility for handling human escalation requests."
+        }
+      ],
+      "recommendations": [
+        {
+          "recommendation_id": 2,
+          "description": "The supplier should clarify the component's responsibility for handling API requests and providing access to knowledge sources.",
+          "consequence": "The component's behavior is well-defined, which will lead to fewer errors and improved performance."
+        },
+        {
+          "recommendation_id": 3,
+          "description": "The supplier should provide clear documentation for the proposed architecture and its dependencies.",
+          "consequence": "The risk is fully mitigated, which will lead to fewer delivery risks and potential delays."
+        },
+        {
+          "recommendation_id": 4,
+          "description": "The supplier should clarify the component's responsibility for ingesting and indexing documents for search and retrieval.",
+          "consequence": "The component's behavior is well-defined, which will lead to fewer errors and improved performance."
+        },
+        {
+          "recommendation_id": 5,
+          "description": "The supplier should provide clear documentation for the proposed solution and its resource requirements.",
+          "consequence": "The risk is fully mitigated, which will lead to fewer operational costs and potential financial risks."
+        },
+        {
+          "recommendation_id": 6,
+          "description": "The supplier should clarify the component's responsibility for monitoring and controlling operational security and telemetry.",
+          "consequence": "The component's behavior is well-defined, which will lead to fewer errors and improved performance."
+        },
+        {
+          "recommendation_id": 7,
+          "description": "The supplier should provide clear documentation for the proposed solution and its availability requirements.",
+          "consequence": "The risk is fully mitigated, which will lead to fewer availability risks and potential delays."
+        },
+        {
+          "recommendation_id": 8,
+          "description": "The supplier should clarify the component's responsibility for handling human escalation requests.",
+          "consequence": "The component's behavior is well-defined, which will lead to fewer errors and improved performance."
+        }
+      ]
+    },
+    {
+      "review_number": 2,
+      "revision_count": 1,
+      "score": 56,
+      "approved": false,
+      "evidence_coverage": "Insufficient",
+      "score_breakdown": {
+        "requirements_coverage": 10,
+        "evidence_traceability": 15,
+        "architecture_quality": 12,
+        "risk_analysis_quality": 8,
+        "internal_consistency": 8,
+        "assumptions_transparency": 3
+      },
+      "issues": [
+        {
+          "issue_id": 1,
+          "description": "The proposed architecture does not explicitly address the requirement FR-06: The platform must provide a safe fallback when relevant evidence is unavailable and must not fabricate policy or product information.",
+          "consequence": "This could lead to the platform fabricating policy or product information, which is a security risk.",
+          "recommendation": "The supplier should explicitly address this requirement in their proposal."
+        },
+        {
+          "issue_id": 2,
+          "description": "The proposed architecture does not explicitly address the requirement NFR-05: Under the proposed normal operating load, 95% of chat responses should be returned within 5 seconds, excluding unusually long upstream processing; the supplier must explain its measurement method.",
+          "consequence": "This could lead to delays in chat response times, negatively impacting user experience.",
+          "recommendation": "The supplier should provide a clear explanation of their measurement method for this requirement."
+        },
+        {
+          "issue_id": 3,
+          "description": "The proposed architecture does not explicitly address the requirement NFR-08: The solution should scale to at least 200 concurrent sessions, with the proposed assumptions and load-test evidence documented.",
+          "consequence": "This could lead to scalability issues, negatively impacting user experience.",
+          "recommendation": "The supplier should provide clear documentation of their assumptions and load-test evidence for this requirement."
+        },
+        {
+          "issue_id": 4,
+          "description": "The proposed architecture does not explicitly address the requirement NFR-09: The solution must support accessibility practices aligned with WCAG 2.1 AA for the user interface.",
+          "consequence": "This could lead to accessibility issues, negatively impacting user experience.",
+          "recommendation": "The supplier should explicitly address this requirement in their proposal."
+        },
+        {
+          "issue_id": 5,
+          "description": "The proposed architecture does not explicitly address the requirement NFR-10: The supplier must identify applicable privacy and security obligations and explain how the proposed solution supports the client's compliance responsibilities.",
+          "consequence": "This could lead to non-compliance with client requirements, negatively impacting security and privacy.",
+          "recommendation": "The supplier should provide clear documentation of their privacy and security obligations for this requirement."
+        },
+        {
+          "issue_id": 6,
+          "description": "The proposed architecture does not explicitly address the requirement FR-12: The platform must provide an administrative method to configure approved knowledge sources and supported languages.",
+          "consequence": "This could lead to difficulties in configuring the platform, negatively impacting user experience.",
+          "recommendation": "The supplier should explicitly address this requirement in their proposal."
+        }
+      ],
+      "recommendations": [
+        {
+          "recommendation_id": 1,
+          "description": "The supplier should provide clear documentation of their assumptions and load-test evidence for the requirement NFR-08.",
+          "consequence": "This will help ensure that the solution scales to meet the required number of concurrent sessions."
+        },
+        {
+          "recommendation_id": 2,
+          "description": "The supplier should provide a clear explanation of their measurement method for the requirement NFR-05.",
+          "consequence": "This will help ensure that chat response times meet the required standards."
+        },
+        {
+          "recommendation_id": 3,
+          "description": "The supplier should provide clear documentation of their privacy and security obligations for the requirement NFR-10.",
+          "consequence": "This will help ensure that the solution meets the required security and privacy standards."
+        },
+        {
+          "recommendation_id": 4,
+          "description": "The supplier should explicitly address the requirement FR-06 in their proposal.",
+          "consequence": "This will help ensure that the platform provides a safe fallback when relevant evidence is unavailable."
+        },
+        {
+          "recommendation_id": 5,
+          "description": "The supplier should explicitly address the requirement NFR-09 in their proposal.",
+          "consequence": "This will help ensure that the solution supports accessibility practices aligned with WCAG 2.1 AA for the user interface."
+        },
+        {
+          "recommendation_id": 6,
+          "description": "The supplier should explicitly address the requirement FR-12 in their proposal.",
+          "consequence": "This will help ensure that the platform provides an administrative method to configure approved knowledge sources and supported languages."
+        }
+      ]
+    },
+    {
+      "review_number": 3,
+      "revision_count": 2,
+      "score": 80,
+      "approved": false,
+      "evidence_coverage": "Complete",
+      "score_breakdown": {
+        "requirements_coverage": 20,
+        "evidence_traceability": 20,
+        "architecture_quality": 15,
+        "risk_analysis_quality": 10,
+        "internal_consistency": 10,
+        "assumptions_transparency": 5
+      },
+      "issues": [
+        {
+          "issue_id": 1,
+          "description": "The proposed architecture does not explicitly address the requirement FR-01: The platform must provide user-facing experiences in both English and French.",
+          "consequence": "Non-compliance with client requirements, negatively impacting user experience.",
+          "gap": "Implementation of a robust bilingual interface"
+        },
+        {
+          "issue_id": 2,
+          "description": "The proposed architecture does not explicitly address the requirement FR-02: The platform must provide a web-based chat interface that supports desktop and mobile browsers.",
+          "consequence": "Non-compliance with client requirements, negatively impacting user experience.",
+          "gap": "Implementation of a robust API-based service"
+        },
+        {
+          "issue_id": 3,
+          "description": "The proposed architecture does not explicitly address the requirement FR-03: Authorized administrators must be able to upload and manage PDF and Microsoft Word documents.",
+          "consequence": "Non-compliance with client requirements, negatively impacting document management.",
+          "gap": "Implementation of a robust document ingestion and indexing system"
+        },
+        {
+          "issue_id": 4,
+          "description": "The proposed architecture does not explicitly address the requirement FR-04: The platform must retrieve information from approved knowledge sources before generating grounded answers.",
+          "consequence": "Non-compliance with client requirements, negatively impacting answer quality.",
+          "gap": "Implementation of a robust retrieval service"
+        },
+        {
+          "issue_id": 5,
+          "description": "The proposed architecture does not explicitly address the requirement FR-05: Answers must include source references that allow users or agents to identify the supporting document or passage.",
+          "consequence": "Non-compliance with client requirements, negatively impacting answer quality.",
+          "gap": "Implementation of a robust answer generation mechanism"
+        },
+        {
+          "issue_id": 6,
+          "description": "The proposed architecture does not explicitly address the requirement FR-06: The platform must provide a safe fallback when relevant evidence is unavailable and must not fabricate policy or product information.",
+          "consequence": "Non-compliance with client requirements, negatively impacting user experience.",
+          "gap": "Implementation of a robust escalation detection and human review service"
+        },
+        {
+          "issue_id": 7,
+          "description": "The proposed architecture does not explicitly address the requirement FR-07: The platform must allow users to request or trigger escalation to a human support representative.",
+          "consequence": "Non-compliance with client requirements, negatively impacting user experience.",
+          "gap": "Implementation of a robust escalation detection and human review service"
+        },
+        {
+          "issue_id": 8,
+          "description": "The proposed architecture does not explicitly address the requirement FR-08: Administrators must be able to remove or replace documents and initiate re-indexing.",
+          "consequence": "Non-compliance with client requirements, negatively impacting document management.",
+          "gap": "Implementation of a robust document ingestion and indexing system"
+        }
+      ],
+      "recommendations": [
+        {
+          "recommendation_id": 1,
+          "description": "Implement a robust bilingual interface to address the requirement FR-01.",
+          "consequence": "Non-compliance with client requirements, negatively impacting user experience."
+        },
+        {
+          "recommendation_id": 2,
+          "description": "Implement a robust API-based service to address the requirement FR-02.",
+          "consequence": "Non-compliance with client requirements, negatively impacting user experience."
+        },
+        {
+          "recommendation_id": 3,
+          "description": "Implement a robust document ingestion and indexing system to address the requirement FR-03.",
+          "consequence": "Non-compliance with client requirements, negatively impacting document management."
+        },
+        {
+          "recommendation_id": 4,
+          "description": "Implement a robust retrieval service to address the requirement FR-04.",
+          "consequence": "Non-compliance with client requirements, negatively impacting answer quality."
+        },
+        {
+          "recommendation_id": 5,
+          "description": "Implement a robust answer generation mechanism to address the requirement FR-05.",
+          "consequence": "Non-compliance with client requirements, negatively impacting answer quality."
+        },
+        {
+          "recommendation_id": 6,
+          "description": "Implement a robust escalation detection and human review service to address the requirement FR-06.",
+          "consequence": "Non-compliance with client requirements, negatively impacting user experience."
+        },
+        {
+          "recommendation_id": 7,
+          "description": "Implement a robust escalation detection and human review service to address the requirement FR-07.",
+          "consequence": "Non-compliance with client requirements, negatively impacting user experience."
+        },
+        {
+          "recommendation_id": 8,
+          "description": "Implement a robust document ingestion and indexing system to address the requirement FR-08.",
+          "consequence": "Non-compliance with client requirements, negatively impacting document management."
+        }
+      ]
+    }
+  ],
+  "revision_count": 2,
+  "final_status": "needs_revision",
+  "evaluation": {
+    "timestamp": "2026-12-12T13:26:28.702362+00:00",
+    "evaluation_type": "deterministic structural and consistency checks",
+    "score_percent": 100.0,
+    "passed_checks": 7,
+    "total_applicable_checks": 7,
+    "requirements_count": 22,
+    "architecture_components_count": 8,
+    "risks_count": 5,
+    "source_requirement_ids": [
+      "FR-01",
+      "FR-02",
+      "FR-03",
+      "FR-04",
+      "FR-05",
+      "FR-06",
+      "FR-07",
+      "FR-08",
+      "FR-09",
+      "FR-10",
+      "FR-11",
+      "FR-12",
+      "NFR-01",
+      "NFR-02",
+      "NFR-03",
+      "NFR-04",
+      "NFR-05",
+      "NFR-06",
+      "NFR-07",
+      "NFR-08",
+      "NFR-09",
+      "NFR-10"
+    ],
+    "extracted_requirement_ids": [
+      "FR-01",
+      "FR-02",
+      "FR-03",
+      "FR-04",
+      "FR-05",
+      "FR-06",
+      "FR-07",
+      "FR-08",
+      "FR-09",
+      "FR-10",
+      "FR-11",
+      "FR-12",
+      "NFR-01",
+      "NFR-02",
+      "NFR-03",
+      "NFR-04",
+      "NFR-05",
+      "NFR-06",
+      "NFR-07",
+      "NFR-08",
+      "NFR-09",
+      "NFR-10"
+    ],
+    "grounded_requirement_ids": [
+      "FR-01",
+      "FR-02",
+      "FR-03",
+      "FR-04",
+      "FR-05",
+      "FR-06",
+      "FR-07",
+      "FR-08",
+      "FR-09",
+      "FR-10",
+      "FR-11",
+      "FR-12",
+      "NFR-01",
+      "NFR-02",
+      "NFR-03",
+      "NFR-04",
+      "NFR-05",
+      "NFR-06",
+      "NFR-07",
+      "NFR-08",
+      "NFR-09",
+      "NFR-10"
+    ],
+    "unsupported_requirement_ids": [],
+    "checks": [
+      {
+        "name": "requirements_extracted",
+        "passed": true,
+        "applicable": true,
+        "detail": "22 requirements extracted"
+      },
+      {
+        "name": "architecture_present",
+        "passed": true,
+        "applicable": true,
+        "detail": "8 architecture components identified"
+      },
+      {
+        "name": "risks_identified",
+        "passed": true,
+        "applicable": true,
+        "detail": "5 risks identified"
+      },
+      {
+        "name": "review_decision_present",
+        "passed": true,
+        "applicable": true,
+        "detail": "Reviewer decision and score are present"
+      },
+      {
+        "name": "review_status_consistency",
+        "passed": true,
+        "applicable": true,
+        "detail": "Workflow status=needs_revision; reviewer approved=False"
+      },
+      {
+        "name": "source_requirement_traceability",
+        "passed": true,
+        "applicable": true,
+        "detail": "22 of 22 source IDs appear in extracted requirement records"
+      },
+      {
+        "name": "no_phantom_requirement_ids",
+        "passed": true,
+        "applicable": true,
+        "detail": "No unsupported requirement IDs found"
+      }
+    ],
+    "limitations": "This evaluation measures structural completeness and consistency. It is not a human-verified semantic quality score or proof that the proposed solution is correct."
+  },
+  "observability": {
+    "timestamp": "2026-12-12T13:26:28.659981+00:00",
+    "model": "llama3.2:3b",
+    "provider": "local Ollama",
+    "total_workflow_latency_ms": 1661017.95,
+    "llm_call_count": 14,
+    "successful_llm_calls": 14,
+    "failed_llm_calls": 0,
+    "total_llm_latency_ms": 1657092.39,
+    "average_llm_latency_ms": 118363.74,
+    "input_tokens": 115029,
+    "output_tokens": 15569,
+    "total_tokens": 130598,
+    "calls_with_token_metadata": 14,
+    "local_api_cost_usd": 0.0,
+    "cost_note": "Local Ollama inference has no per-token API charge. Hardware and electricity costs are excluded.",
+    "individual_calls": [
+      {
+        "latency_ms": 139155.2,
+        "success": true,
+        "input_tokens": 3474,
+        "output_tokens": 1923,
+        "total_tokens": 5397,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 138854265791,
+        "ollama_load_duration_ns": 14291951291,
+        "ollama_prompt_eval_duration_ns": 15509631000,
+        "ollama_eval_duration_ns": 108472555000
+      },
+      {
+        "latency_ms": 107025.09,
+        "success": true,
+        "input_tokens": 7710,
+        "output_tokens": 1088,
+        "total_tokens": 8798,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 106401117875,
+        "ollama_load_duration_ns": 62616708,
+        "ollama_prompt_eval_duration_ns": 37077493000,
+        "ollama_eval_duration_ns": 68474144000
+      },
+      {
+        "latency_ms": 81226.94,
+        "success": true,
+        "input_tokens": 6726,
+        "output_tokens": 1065,
+        "total_tokens": 7791,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 80909235625,
+        "ollama_load_duration_ns": 38992750,
+        "ollama_prompt_eval_duration_ns": 15179996000,
+        "ollama_eval_duration_ns": 64659016000
+      },
+      {
+        "latency_ms": 82457.46,
+        "success": true,
+        "input_tokens": 7809,
+        "output_tokens": 710,
+        "total_tokens": 8519,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 82190686875,
+        "ollama_load_duration_ns": 34598958,
+        "ollama_prompt_eval_duration_ns": 37406642000,
+        "ollama_eval_duration_ns": 43149733000
+      },
+      {
+        "latency_ms": 135562.64,
+        "success": true,
+        "input_tokens": 9686,
+        "output_tokens": 1264,
+        "total_tokens": 10950,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 135274168458,
+        "ollama_load_duration_ns": 43122333,
+        "ollama_prompt_eval_duration_ns": 49627315000,
+        "ollama_eval_duration_ns": 84602387000
+      },
+      {
+        "latency_ms": 115078.24,
+        "success": true,
+        "input_tokens": 9737,
+        "output_tokens": 1026,
+        "total_tokens": 10763,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 114663393084,
+        "ollama_load_duration_ns": 25195209,
+        "ollama_prompt_eval_duration_ns": 24784771000,
+        "ollama_eval_duration_ns": 68216609000
+      },
+      {
+        "latency_ms": 105084.49,
+        "success": true,
+        "input_tokens": 6587,
+        "output_tokens": 952,
+        "total_tokens": 7539,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 104731565041,
+        "ollama_load_duration_ns": 37546208,
+        "ollama_prompt_eval_duration_ns": 15354538000,
+        "ollama_eval_duration_ns": 60057542000
+      },
+      {
+        "latency_ms": 102009.3,
+        "success": true,
+        "input_tokens": 8670,
+        "output_tokens": 643,
+        "total_tokens": 9313,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 100447000542,
+        "ollama_load_duration_ns": 37266584,
+        "ollama_prompt_eval_duration_ns": 20885724000,
+        "ollama_eval_duration_ns": 41407164000
+      },
+      {
+        "latency_ms": 109958.47,
+        "success": true,
+        "input_tokens": 9464,
+        "output_tokens": 1015,
+        "total_tokens": 10479,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 109145227834,
+        "ollama_load_duration_ns": 227157167,
+        "ollama_prompt_eval_duration_ns": 21707387000,
+        "ollama_eval_duration_ns": 66584379000
+      },
+      {
+        "latency_ms": 141758.96,
+        "success": true,
+        "input_tokens": 9385,
+        "output_tokens": 1468,
+        "total_tokens": 10853,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 141426517583,
+        "ollama_load_duration_ns": 66082292,
+        "ollama_prompt_eval_duration_ns": 21785009000,
+        "ollama_eval_duration_ns": 94983229000
+      },
+      {
+        "latency_ms": 123761.23,
+        "success": true,
+        "input_tokens": 6984,
+        "output_tokens": 1252,
+        "total_tokens": 8236,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 123357213125,
+        "ollama_load_duration_ns": 52703208,
+        "ollama_prompt_eval_duration_ns": 16195486000,
+        "ollama_eval_duration_ns": 78925978000
+      },
+      {
+        "latency_ms": 127200.45,
+        "success": true,
+        "input_tokens": 8731,
+        "output_tokens": 878,
+        "total_tokens": 9609,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 126599458792,
+        "ollama_load_duration_ns": 72335750,
+        "ollama_prompt_eval_duration_ns": 20824319000,
+        "ollama_eval_duration_ns": 59095735000
+      },
+      {
+        "latency_ms": 145831.08,
+        "success": true,
+        "input_tokens": 9936,
+        "output_tokens": 1154,
+        "total_tokens": 11090,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 145342144166,
+        "ollama_load_duration_ns": 39882166,
+        "ollama_prompt_eval_duration_ns": 24649906000,
+        "ollama_eval_duration_ns": 81239896000
+      },
+      {
+        "latency_ms": 140982.84,
+        "success": true,
+        "input_tokens": 10130,
+        "output_tokens": 1131,
+        "total_tokens": 11261,
+        "model": "llama3.2:3b",
+        "ollama_total_duration_ns": 140466664708,
+        "ollama_load_duration_ns": 58725667,
+        "ollama_prompt_eval_duration_ns": 57674144000,
+        "ollama_eval_duration_ns": 80873034000
+      }
+    ]
+  }
+}

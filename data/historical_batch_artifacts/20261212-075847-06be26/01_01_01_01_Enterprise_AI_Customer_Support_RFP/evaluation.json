@@ -1,0 +1,128 @@
+{
+  "timestamp": "2026-12-12T13:26:28.702362+00:00",
+  "evaluation_type": "deterministic structural and consistency checks",
+  "score_percent": 100.0,
+  "passed_checks": 7,
+  "total_applicable_checks": 7,
+  "requirements_count": 22,
+  "architecture_components_count": 8,
+  "risks_count": 5,
+  "source_requirement_ids": [
+    "FR-01",
+    "FR-02",
+    "FR-03",
+    "FR-04",
+    "FR-05",
+    "FR-06",
+    "FR-07",
+    "FR-08",
+    "FR-09",
+    "FR-10",
+    "FR-11",
+    "FR-12",
+    "NFR-01",
+    "NFR-02",
+    "NFR-03",
+    "NFR-04",
+    "NFR-05",
+    "NFR-06",
+    "NFR-07",
+    "NFR-08",
+    "NFR-09",
+    "NFR-10"
+  ],
+  "extracted_requirement_ids": [
+    "FR-01",
+    "FR-02",
+    "FR-03",
+    "FR-04",
+    "FR-05",
+    "FR-06",
+    "FR-07",
+    "FR-08",
+    "FR-09",
+    "FR-10",
+    "FR-11",
+    "FR-12",
+    "NFR-01",
+    "NFR-02",
+    "NFR-03",
+    "NFR-04",
+    "NFR-05",
+    "NFR-06",
+    "NFR-07",
+    "NFR-08",
+    "NFR-09",
+    "NFR-10"
+  ],
+  "grounded_requirement_ids": [
+    "FR-01",
+    "FR-02",
+    "FR-03",
+    "FR-04",
+    "FR-05",
+    "FR-06",
+    "FR-07",
+    "FR-08",
+    "FR-09",
+    "FR-10",
+    "FR-11",
+    "FR-12",
+    "NFR-01",
+    "NFR-02",
+    "NFR-03",
+    "NFR-04",
+    "NFR-05",
+    "NFR-06",
+    "NFR-07",
+    "NFR-08",
+    "NFR-09",
+    "NFR-10"
+  ],
+  "unsupported_requirement_ids": [],
+  "checks": [
+    {
+      "name": "requirements_extracted",
+      "passed": true,
+      "applicable": true,
+      "detail": "22 requirements extracted"
+    },
+    {
+      "name": "architecture_present",
+      "passed": true,
+      "applicable": true,
+      "detail": "8 architecture components identified"
+    },
+    {
+      "name": "risks_identified",
+      "passed": true,
+      "applicable": true,
+      "detail": "5 risks identified"
+    },
+    {
+      "name": "review_decision_present",
+      "passed": true,
+      "applicable": true,
+      "detail": "Reviewer decision and score are present"
+    },
+    {
+      "name": "review_status_consistency",
+      "passed": true,
+      "applicable": true,
+      "detail": "Workflow status=needs_revision; reviewer approved=False"
+    },
+    {
+      "name": "source_requirement_traceability",
+      "passed": true,
+      "applicable": true,
+      "detail": "22 of 22 source IDs appear in extracted requirement records"
+    },
+    {
+      "name": "no_phantom_requirement_ids",
+      "passed": true,
+      "applicable": true,
+      "detail": "No unsupported requirement IDs found"
+    }
+  ],
+  "limitations": "This evaluation measures structural completeness and consistency. It is not a human-verified semantic quality score or proof that the proposed solution is correct."
+}
