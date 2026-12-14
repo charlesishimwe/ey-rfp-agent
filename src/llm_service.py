@@ -16,6 +16,7 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0"))
 LLM_MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "4096"))
 OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "8192"))
+OLLAMA_KEEP_ALIVE = os.getenv("OLLAMA_KEEP_ALIVE", "30m")
 OLLAMA_CONNECT_TIMEOUT_SECONDS = float(
     os.getenv("OLLAMA_CONNECT_TIMEOUT_SECONDS", "10")
 )
@@ -57,6 +58,7 @@ def get_llm(response_format: str | dict = "json") -> ChatOllama:
         temperature=LLM_TEMPERATURE,
         num_predict=LLM_MAX_TOKENS,
         num_ctx=OLLAMA_NUM_CTX,
+        keep_alive=OLLAMA_KEEP_ALIVE,
         format=response_format,
         client_kwargs={"timeout": _build_ollama_timeout()},
     )

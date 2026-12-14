@@ -367,6 +367,15 @@ def _normalise_architecture(data: dict) -> dict:
             "implementation_evidence": str(implementation_evidence),
             "assumptions": assumptions,
             "source_requirement_evidence": source_requirement_evidence,
+            "boundaries": to_string_list(_first(item, "boundaries", "scope_boundaries", default=[])),
+            "interfaces": to_string_list(_first(item, "interfaces", "interface_contracts", default=[])),
+            "inputs": to_string_list(_first(item, "inputs", "data_inputs", default=[])),
+            "outputs": to_string_list(_first(item, "outputs", "data_outputs", default=[])),
+            "dependencies": to_string_list(_first(item, "dependencies", "component_dependencies", default=[])),
+            "data_flow": to_string_list(_first(item, "data_flow", "processing_flow", default=[])),
+            "security_controls": to_string_list(_first(item, "security_controls", "privacy_controls", default=[])),
+            "reliability_and_failure_handling": to_string_list(_first(item, "reliability_and_failure_handling", "failure_handling", "resilience", default=[])),
+            "operational_considerations": to_string_list(_first(item, "operational_considerations", "operations", "monitoring", default=[])),
         })
 
     result["components"] = components

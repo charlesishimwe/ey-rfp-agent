@@ -183,3 +183,28 @@ absence of relevant evidence in every category.
 
 The six category maxima, total-score calculation, and approval rules remain
 unchanged. Python remains authoritative for the total and approval decision.
+
+ADDITIONAL REVIEW STANDARD — INTERNAL CONSISTENCY AND ASSUMPTIONS:
+
+INTERNAL CONSISTENCY (maximum 10):
+Assess the complete solution across requirements, components, interfaces,
+dependencies, risks, mitigations, assumptions and delivery phases.
+Check for:
+- Contradictory component responsibilities or incompatible interfaces.
+- Requirement mappings that do not match actual responsibilities.
+- Risks whose mitigations depend on absent or unconfirmed components.
+- Security or operational claims that conflict with architecture boundaries.
+- Trade-offs and implementation phases that contradict the proposed design.
+Award credit only for consistency demonstrated by the submitted artifacts.
+Do not penalize an explicitly disclosed unresolved dependency as though it
+were a contradiction; assess whether it is properly bounded and managed.
+
+ASSUMPTIONS TRANSPARENCY (maximum 5):
+Assess whether material unresolved decisions are explicit and distinguishable
+from source facts and provider proposals.
+Look for the actual unresolved question, responsible owner where supportable,
+design or delivery impact, and validation approach.
+Do not reward fabricated assumptions, generic disclaimers, or repetition of
+requirements. Do not penalize a design proposal simply because it is not yet
+deployed, provided its status is accurately disclosed.
+Do not award points merely because the word "assumption" appears.

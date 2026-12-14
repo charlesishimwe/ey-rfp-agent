@@ -38,3 +38,45 @@ Each requirement must contain:
 - source_page
 
 Return valid JSON only. No Markdown fences or commentary.
+
+ASSUMPTIONS TRANSPARENCY — FINAL QUALITY CONTRACT:
+
+Do not leave the assumption register empty when material unresolved
+dependencies genuinely affect the proposed solution. Equally, do not invent
+assumptions to fill the register.
+
+Evaluate these RFP-specific candidate decisions and record only those that
+are genuinely unresolved and materially affect the design:
+
+- API integration: target system, API specification, authentication method,
+  credentials, access approval and technical contact.
+- Human escalation: escalation destination, responsible client owner,
+  handoff procedure and acceptance criteria.
+- Approved documents: source repository, permitted formats, document owner,
+  access permissions and update/freshness expectations.
+- Access and security: identity provider, user roles, authorization rules
+  and applicable customer-information handling policies.
+- Service expectations: measurable latency, workload, availability and
+  recovery expectations where the RFP has not specified them.
+- Hosting and operations: client environment restrictions, deployment
+  responsibilities and applicable retention or deletion requirements.
+
+For each applicable assumption or dependency, state in plain language:
+1. The unresolved question — not an invented answer.
+2. Why the solution depends on the answer.
+3. The accountable owner, if reasonably identifiable.
+4. The consequence if it remains unresolved.
+5. The activity or milestone that will validate it.
+
+Keep the status explicit:
+- RFP CONFIRMED: stated by the source.
+- PROVIDER PROPOSAL: a selectable design recommendation.
+- UNRESOLVED DEPENDENCY: requires client or joint confirmation.
+
+Do not classify provider-selectable technology choices as client assumptions.
+Do not repeat FR/NFR statements as assumptions.
+Do not invent named systems, vendors, policies, numerical targets, prices,
+deadlines or commitments.
+
+Place each dependency with the relevant requirement or architecture component
+where the schema permits. Keep the wording concise, specific and traceable.

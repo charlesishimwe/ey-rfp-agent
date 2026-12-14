@@ -98,3 +98,98 @@ def test_review_instructions_define_authoritative_evidence_boundaries(monkeypatc
     assert "0 — NO EVIDENCE" in instructions
     assert "Do not deduct points merely because the RFP itself states no assumptions" in instructions
     assert "Do not award 5 merely because assumptions lists exist or are non-empty" in instructions
+
+
+def test_all_six_categories_have_independent_evidence_calibration(monkeypatch):
+    captured = {}
+
+    def fake_run_agent(prompt_filename, schema, instructions):
+        captured["instructions"] = instructions
+        return ReviewOutput(
+            approved=False,
+            issues=[],
+            recommendations=[],
+            evidence_coverage="Partial",
+            score_breakdown=ReviewScoreBreakdown(
+                requirements_coverage=18,
+                evidence_traceability=17,
+                architecture_quality=14,
+                risk_analysis_quality=11,
+                internal_consistency=7,
+                assumptions_transparency=4,
+            ),
+        )
+
+    monkeypatch.setattr(critic_agent, "run_agent", fake_run_agent)
+
+    critic_agent.review_solution(
+        source_text="Original RFP source",
+        requirements={
+            "requirements": [
+                {"requirement_id": "FR-01", "description": "Bilingual interface"}
+            ],
+            "assumptions": [],
+        },
+        architecture={
+            "components": [{
+                "name": "Chat Service",
+                "responsibility": "Provides bilingual customer support.",
+                "decision_status": "proposed",
+                "assumptions": [],
+            }],
+            "implementation_phases": [],
+            "design_tradeoffs": [],
+        },
+        risks={
+            "risks": [{
+                "risk_id": "RISK-001",
+                "description": "Data quality",
+                "mitigation": "Validate source documents.",
+                "evidence_or_assumption": "Professional assessment.",
+            }]
+        },
+    )
+
+    instructions = captured["instructions"]
+
+    categories = [
+        "CATEGORY 1 — REQUIREMENTS COVERAGE (0–25)",
+        "CATEGORY 2 — EVIDENCE TRACEABILITY (0–25)",
+        "CATEGORY 3 — ARCHITECTURE QUALITY (0–20)",
+        "CATEGORY 4 — RISK ANALYSIS QUALITY (0–15)",
+        "CATEGORY 5 — INTERNAL CONSISTENCY (0–10)",
+        "CATEGORY 6 — ASSUMPTIONS TRANSPARENCY (0–5)",
+    ]
+
+    for category in categories:
+        assert category in instructions
+
+    assert "QUALITATIVE CALIBRATION FOR CATEGORIES 1–5" in instructions
+    assert "Do not inflate scores to reach a target" in instructions
+    assert "Do not treat missing detail as proof of a confirmed defect" in instructions
+    assert "ASSUMPTIONS TRANSPARENCY — SPECIFIC 0–5 RUBRIC:" in instructions
+    assert "5 — EXCELLENT:" in instructions
+    assert "0 — NO EVIDENCE:" in instructions
+
+
+def test_six_category_calibration_preserves_existing_score_limits():
+    from src.agents.critic_agent import calculate_review_score
+
+    scores = {
+        "requirements_coverage": 25,
+        "evidence_traceability": 25,
+        "architecture_quality": 20,
+        "risk_analysis_quality": 15,
+        "internal_consistency": 10,
+        "assumptions_transparency": 5,
+    }
+
+    review = ReviewOutput(
+        approved=False,
+        issues=[],
+        recommendations=[],
+        evidence_coverage="Complete",
+        score_breakdown=ReviewScoreBreakdown(**scores),
+    )
+
+    assert calculate_review_score(review) == 100

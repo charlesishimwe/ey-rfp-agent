@@ -232,17 +232,36 @@ def ensure_architecture_traceability(architecture: dict, requirements: dict) -> 
     Source evidence records what the RFP asks for; it is not proof that
     the proposed capability has already been implemented.
     """
+    if not isinstance(requirements, dict):
+        raise ValueError("Validated requirements must be an object.")
+
+    requirement_items = requirements.get("requirements")
+    if not isinstance(requirement_items, list):
+        raise ValueError("Validated requirements must contain a list.")
+
+    requirement_by_id = {}
+    for index, item in enumerate(requirement_items):
+        if not isinstance(item, dict):
+            raise ValueError(
+                f"Source requirement at index {index} must be an object."
+            )
+
+        raw_id = item.get("requirement_id")
+        if not isinstance(raw_id, str) or not raw_id.strip():
+            raise ValueError(
+                f"Source requirement at index {index} has no valid ID."
+            )
+
+        normalized_id = raw_id.strip().upper()
+        if normalized_id in requirement_by_id:
+            raise ValueError(
+                f"Duplicate source requirement ID after normalization: "
+                f"{normalized_id}"
+            )
+
+        requirement_by_id[normalized_id] = item
+
     result = dict(architecture)
-
-    requirement_items = [
-        item for item in requirements.get("requirements", [])
-        if isinstance(item, dict) and item.get("requirement_id")
-    ]
-
-    requirement_by_id = {
-        str(item["requirement_id"]).strip().upper(): item
-        for item in requirement_items
-    }
     valid_ids = set(requirement_by_id)
 
     raw_components = result.get("components", [])
@@ -259,7 +278,7 @@ def ensure_architecture_traceability(architecture: dict, requirements: dict) -> 
         component = dict(original)
         name = str(component.get("name") or "Unnamed component").strip()
 
-        # The register is regenerated below from the current requirements.
+        # A legacy traceability register is not an implementation component.
         if name.lower() == "rfp requirement traceability register":
             continue
 
@@ -332,45 +351,6 @@ def ensure_architecture_traceability(architecture: dict, requirements: dict) -> 
         component.setdefault("implementation_evidence", "")
         components.append(component)
         seen_names.add(name.casefold())
-
-    # Report coverage gaps honestly. This register is not an implementation
-    # component and never assigns a requirement to an unrelated component.
-    if requirement_by_id:
-        mapped_ids = {
-            requirement_id
-            for component in components
-            for requirement_id in component.get("requirement_ids", [])
-        }
-
-        register_lines = []
-        for requirement_id in sorted(valid_ids):
-            item = requirement_by_id[requirement_id]
-            description = str(item.get("description") or "").strip()
-            status = "Mapped" if requirement_id in mapped_ids else "UNMAPPED"
-            register_lines.append(
-                f"{requirement_id} [{status}]: {description}"
-            )
-
-        components.append({
-            "name": "RFP Requirement Traceability Register",
-            "responsibility": (
-                "Coverage index only. It records source requirements and "
-                "whether the proposed architecture explicitly maps them. "
-                + " ".join(register_lines)
-            ),
-            "technology": "Architecture traceability record",
-            "rationale": (
-                "Makes missing requirement mappings visible without "
-                "inventing implementation components."
-            ),
-            "requirement_ids": [],
-            "decision_status": "proposed",
-            "implementation_evidence": (
-                "Requirement descriptions are taken from the validated "
-                "requirements analysis. This register is not implementation proof."
-            ),
-            "assumptions": [],
-        })
 
     result["components"] = components
     return result

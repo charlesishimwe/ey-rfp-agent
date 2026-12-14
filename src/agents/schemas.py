@@ -51,6 +51,15 @@ class ArchitectureComponent(BaseModel):
     implementation_evidence: str = ""
     assumptions: list[str] = Field(default_factory=list)
     source_requirement_evidence: list[str] = Field(default_factory=list)
+    boundaries: list[str] = Field(default_factory=list)
+    interfaces: list[str] = Field(default_factory=list)
+    inputs: list[str] = Field(default_factory=list)
+    outputs: list[str] = Field(default_factory=list)
+    dependencies: list[str] = Field(default_factory=list)
+    data_flow: list[str] = Field(default_factory=list)
+    security_controls: list[str] = Field(default_factory=list)
+    reliability_and_failure_handling: list[str] = Field(default_factory=list)
+    operational_considerations: list[str] = Field(default_factory=list)
 
     @field_validator(
         "name", "responsibility", "technology", "rationale",

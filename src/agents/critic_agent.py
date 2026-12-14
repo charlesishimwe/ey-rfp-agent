@@ -193,6 +193,101 @@ REVIEW METHOD:
 17. Do not give every category zero unless the entire solution has
     no usable evidence. Do not invent positive scores either.
 
+SIX-CATEGORY EVIDENCE CALIBRATION — APPLY INDEPENDENTLY:
+
+Before assigning each score, identify the actual supplied evidence relevant
+to that category. Assess the evidence quality, not merely the presence of
+section headings, IDs, component names, or lists.
+
+CATEGORY 1 — REQUIREMENTS COVERAGE (0–25):
+Assess whether each actual client requirement in REQUIREMENTS.requirements
+is addressed by the behavior and responsibility of an actual architecture
+component. Consider complete, partial, absent, and insufficiently evidenced
+coverage separately. Reward technically meaningful proposed behavior.
+Do not award full coverage for an ID mapping or technology name alone.
+Do not penalize the design for capabilities the RFP does not request.
+
+CATEGORY 2 — EVIDENCE TRACEABILITY (0–25):
+Assess whether requirement-to-design relationships can be verified from
+specific source requirements and actual component responsibilities.
+Distinguish a correct coverage index from implementation evidence.
+Assess whether claims can be traced to supplied source records.
+Do not confuse a traceability register with an implementation component.
+Do not demand deployment evidence when evaluating a proposed design.
+Do not award points merely for the number of IDs or references.
+
+CATEGORY 3 — ARCHITECTURE QUALITY (0–20):
+Assess the technical substance of the proposed components and their
+responsibilities, interfaces, behavior, data flow, technology suitability,
+security, reliability, and operational design where relevant to the RFP.
+Reward specific and coherent design decisions.
+Distinguish an adequately described proposal from an unsupported promise.
+Do not treat missing deployment or testing evidence as proof that the
+proposed technical design is defective.
+
+CATEGORY 4 — RISK ANALYSIS QUALITY (0–15):
+Assess the actual records in RISKS.risks.
+Evaluate whether risks are relevant to the supplied project, accurately
+described, and paired with specific, technically or operationally meaningful
+mitigations. Consider whether mitigation addresses the stated risk and
+whether evidence and assumptions are distinguished.
+Do not invent risks. Do not award full credit merely because every risk
+record has a non-empty mitigation field.
+
+CATEGORY 5 — INTERNAL CONSISTENCY (0–10):
+Assess consistency across the original RFP, requirements, actual architecture
+components, and risk records.
+Look for genuine contradictions in technology choices, component
+responsibilities, decision statuses, security approaches, data flows,
+and claims about what is proposed, approved, implemented, or tested.
+Do not report the same weakness again under this category.
+Do not treat a reasonable design trade-off or unresolved decision as an
+inconsistency unless the supplied evidence demonstrates a contradiction.
+
+CATEGORY 6 — ASSUMPTIONS TRANSPARENCY (0–5):
+Apply the existing specific 0–5 assumptions-transparency rubric below.
+Assess client assumptions, component assumptions, decision statuses,
+and risk evidence_or_assumption together.
+Do not score architecture completeness or risk mitigation quality again here.
+
+QUALITATIVE CALIBRATION FOR CATEGORIES 1–5:
+Use the following anchors proportionally within each category's existing
+maximum. These are evidence-quality anchors, not fixed numeric bands.
+
+ZERO:
+No relevant supporting evidence exists for this category.
+
+LIMITED:
+Some relevant evidence exists, but major gaps prevent a reliable assessment.
+
+MODERATE:
+Meaningful and relevant evidence exists, but material weaknesses remain.
+
+STRONG:
+Detailed, relevant evidence supports most expected aspects, with only
+limited and identifiable weaknesses.
+
+EXCELLENT:
+Comprehensive, specific, coherent evidence supports nearly all expected
+aspects. No material unsupported claims or contradictions undermine the
+category assessment.
+
+SCORING DISCIPLINE:
+1. Independently identify evidence before assigning each category score.
+2. Select an integer proportionally within that category's existing maximum.
+3. Do not use the same score or default percentage across categories.
+4. Do not award points for labels, headings, IDs, or unsupported assertions.
+5. Do not treat proposed design evidence as deployed implementation.
+6. Do not treat absence of deployment evidence as automatic zero.
+7. Do not treat missing detail as proof of a confirmed defect.
+8. Preserve partial credit where meaningful evidence exists.
+9. Use zero only when no relevant supporting evidence exists.
+10. Do not inflate scores to reach a target or approval threshold.
+11. Do not lower a category score merely to duplicate a finding already
+    accounted for in another category.
+12. Before returning the breakdown, independently verify all six scores,
+    their evidence basis, and their category-specific maximums.
+
 ASSUMPTIONS TRANSPARENCY — SPECIFIC 0–5 RUBRIC:
 Score only the transparency and treatment of assumptions; do not score
 architecture completeness or risk quality again in this category.

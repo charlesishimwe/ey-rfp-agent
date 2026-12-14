@@ -12,7 +12,94 @@ SOURCE-DRIVEN ANALYSIS:
 - Do not invent requirements, IDs, source evidence or client constraints.
 - Do not mandate RAG, AI, LLMs, bilingual support, web interfaces,
   human escalation or any other capability unless justified by the RFP.
+FR-01 TO FR-04 — COMPLETE FUNCTIONAL REQUIREMENT COVERAGE:
+
+Audit and substantively map all four validated functional requirements.
+Do not focus only on the latest missing requirements.
+
+FR-01 — English and French support:
+A genuine user-facing conversation or language-handling component must
+describe how users can interact in both English and French and how the
+solution handles the selected language throughout question processing
+and answer presentation. Map FR-01 only to a component whose actual
+responsibility provides this bilingual behavior. Do not claim a translation
+service or language technology exists unless it is explicitly proposed.
+
+FR-02 — Web-based question submission:
+A genuine web application or user-interface component must describe how
+users access the web interface, submit questions and receive the system's
+response. Its responsibility, inputs, outputs and interfaces must support
+web-based question submission. Do not treat an API alone as proof of a
+web-based user interface.
+
+FR-03 — Approved-document retrieval:
+A genuine document retrieval component must describe how relevant information
+is obtained from approved business documents, including the approved-source
+boundary and the proposed ingestion or processing and retrieval behavior.
+Do not invent a repository, vendor or client platform.
+
+FR-04 — Grounded answers:
+A genuine answer-generation component must consume retrieved document
+evidence and formulate answers grounded in that evidence. Describe how
+insufficient evidence is handled and how supporting sources are identified
+where appropriate to the proposed design. Do not claim deployed capabilities.
+
+MAPPING AND VALIDATION RULES:
+- Prefer existing substantive components when their responsibilities genuinely
+  satisfy the requirement; correct their requirement_ids where justified.
+- If a requirement has no suitable component, design a substantive component
+  with clear responsibilities, interfaces, inputs, outputs and data flow.
+- A component name or copied requirement description is not proof of coverage.
+- Do not map FR-01 or FR-02 to document retrieval or answer generation merely
+  to fill the requirement list.
+- Do not map FR-03 or FR-04 to a traceability register.
+- Keep each mapping aligned with the exact validated source description.
+- Preserve all other valid requirement mappings.
+- Check every validated requirement, not only FR-01 through FR-04.
+- Before returning, verify that FR-01, FR-02, FR-03 and FR-04 each have at
+  least one substantively responsible architecture component.
+- Never fabricate implementation evidence, deployed status, client decisions
+  or unsupported technologies.
+
 - Map requirements only to components that genuinely implement them.
+
+FR-03 AND FR-04 — REQUIRED SEMANTIC COVERAGE CHECK:
+
+These are two distinct, validated functional requirements. Audit them
+individually and ensure that the architecture contains substantive components
+whose responsibilities genuinely implement them.
+
+FR-03 — approved-document retrieval:
+A genuine document retrieval component must explain how the solution obtains
+relevant information from approved business documents. Its responsibility
+should address the applicable approved-source boundary, document processing
+or ingestion where proposed, and retrieval of relevant content for a query.
+Do not invent a repository, vendor, document format or client platform.
+Map FR-03 to this component only when its responsibility genuinely covers
+approved-document retrieval.
+
+FR-04 — grounded answer generation:
+A genuine answer-generation component must explain how it consumes retrieved
+document content and uses that evidence to formulate answers grounded in the
+documentation. Describe source attribution and handling of insufficient
+retrieved evidence where supported by the requirements and proposed design.
+Do not claim that a capability is deployed or tested when it is only proposed.
+Map FR-04 to this component only when its responsibility genuinely covers
+grounded answer generation.
+
+A component named Document Retrieval Service or Answer Generation Service
+is not sufficient by itself. Its actual responsibility, inputs, outputs and
+data flow must substantively support the mapping.
+
+If an existing component genuinely performs the responsibility, preserve it
+and correct its requirement_ids. If no suitable component exists, design a
+substantive component with the necessary responsibilities and interfaces.
+Do not create placeholder components or use the traceability register to
+satisfy coverage.
+
+Before returning the architecture, explicitly verify FR-03 and FR-04 against
+the validated source descriptions and the final component responsibilities.
+Do not return an architecture with either requirement accidentally omitted.
 - Do not create generic placeholder components to conceal coverage gaps.
 
 ARCHITECTURE:
@@ -70,7 +157,7 @@ document the specific dependency unless the component itself cannot be
 selected without confirmation.
 
 TRACEABILITY AND EVIDENCE:
-Every architecture component must contain all nine schema fields:
+Every architecture component must contain the nine core schema fields:
 - name
 - responsibility
 - technology
@@ -80,6 +167,21 @@ Every architecture component must contain all nine schema fields:
 - implementation_evidence
 - assumptions
 - source_requirement_evidence
+
+Also populate these structured design fields when supported by the RFP
+and defensible proposed design. Use empty lists when a detail is unknown
+or unsupported; never invent a system, interface, policy or control:
+- boundaries
+- interfaces
+- inputs
+- outputs
+- dependencies
+- data_flow
+- security_controls
+- reliability_and_failure_handling
+- operational_considerations
+
+These fields describe the proposed design, not proof of implementation.
 
 Use only IDs in the validated requirements.
 Use decision_status "required" for a capability explicitly required by
@@ -189,7 +291,8 @@ Before returning the architecture:
 - Remove unrelated mappings.
 - Improve vague component responsibilities.
 - Preserve genuine unresolved decisions as assumptions.
-- Ensure all nine required component fields are present, including source_requirement_evidence.
+- Ensure all nine core component fields are present, including source_requirement_evidence.
+- Preserve each supported structured design field; use empty lists where unsupported.
 
 Return one valid ArchitectureOutput JSON object.
 
@@ -274,3 +377,98 @@ meaning from numbering or prefixes. Do not conceal gaps with a register,
 placeholder component, unsupported claim or fabricated mapping.
 
 Return one valid ArchitectureOutput JSON object.
+
+INTERNAL CONSISTENCY AND ASSUMPTIONS CONTRACT:
+
+Before returning the architecture, perform a cross-artifact consistency audit.
+
+1. REQUIREMENTS AND COMPONENTS
+- Every component requirement ID must exist in the validated requirements.
+- Every mapping must be justified by the component's actual responsibility.
+- Do not represent a traceability register as an implementation component.
+- Do not claim a requirement is implemented merely because its ID is listed.
+- Identify genuine unmapped requirements honestly.
+
+2. INTERFACES AND DEPENDENCIES
+- Every stated dependency must have a corresponding interface or an explicit
+  explanation of why the dependency is not yet defined.
+- Component inputs and outputs must be compatible across connected components.
+- Do not describe an external system as available unless the RFP establishes it.
+- Keep API integration expectations separate from unconfirmed API endpoints,
+  credentials, vendors and external support platforms.
+
+3. SECURITY, OPERATIONS AND DELIVERY
+- Security controls must protect the relevant system boundaries and customer
+  information, not only one isolated interface.
+- Reliability, monitoring, performance and scalability decisions must agree
+  with the proposed components and their responsibilities.
+- Implementation phases must include the validation needed for material
+  architectural decisions and dependencies.
+- Design trade-offs must identify actual alternatives, consequences and
+  reasons for the selected proposal, not generic statements.
+
+4. ASSUMPTION REGISTER
+For every material unresolved decision, record:
+- The precise question or dependency.
+- Why the proposed design depends on it.
+- Whether the owner is client, provider or joint, where supportable.
+- The impact if it remains unresolved.
+- The validation activity or milestone.
+- Whether it affects scope, security, cost, integration or delivery.
+
+5. FACT / PROPOSAL / ASSUMPTION SEPARATION
+- Confirmed source requirements are facts.
+- Provider-selectable technical approaches are proposed design decisions.
+- Client-owned policies, access approvals, retention periods, service targets
+  and external-system details remain assumptions only when unresolved.
+- Never convert a proposed control into a claim of deployed implementation.
+- Never repeat an existing requirement as an assumption.
+- Do not invent numerical targets, contractual commitments or client decisions.
+
+6. FINAL CONTRADICTION CHECK
+Check that architecture, risk mitigations, assumptions, interfaces,
+implementation evidence, trade-offs and delivery phases do not contradict
+each other. Correct the underlying design rather than hiding contradictions
+with wording.
+
+ASSUMPTIONS TRANSPARENCY — FINAL QUALITY CONTRACT:
+
+Do not leave the assumption register empty when material unresolved
+dependencies genuinely affect the proposed solution. Equally, do not invent
+assumptions to fill the register.
+
+Evaluate these RFP-specific candidate decisions and record only those that
+are genuinely unresolved and materially affect the design:
+
+- API integration: target system, API specification, authentication method,
+  credentials, access approval and technical contact.
+- Human escalation: escalation destination, responsible client owner,
+  handoff procedure and acceptance criteria.
+- Approved documents: source repository, permitted formats, document owner,
+  access permissions and update/freshness expectations.
+- Access and security: identity provider, user roles, authorization rules
+  and applicable customer-information handling policies.
+- Service expectations: measurable latency, workload, availability and
+  recovery expectations where the RFP has not specified them.
+- Hosting and operations: client environment restrictions, deployment
+  responsibilities and applicable retention or deletion requirements.
+
+For each applicable assumption or dependency, state in plain language:
+1. The unresolved question — not an invented answer.
+2. Why the solution depends on the answer.
+3. The accountable owner, if reasonably identifiable.
+4. The consequence if it remains unresolved.
+5. The activity or milestone that will validate it.
+
+Keep the status explicit:
+- RFP CONFIRMED: stated by the source.
+- PROVIDER PROPOSAL: a selectable design recommendation.
+- UNRESOLVED DEPENDENCY: requires client or joint confirmation.
+
+Do not classify provider-selectable technology choices as client assumptions.
+Do not repeat FR/NFR statements as assumptions.
+Do not invent named systems, vendors, policies, numerical targets, prices,
+deadlines or commitments.
+
+Place each dependency with the relevant requirement or architecture component
+where the schema permits. Keep the wording concise, specific and traceable.

@@ -79,6 +79,57 @@ Do not append generic controls merely to make the mitigation longer.
 Do not add RAG, hallucination, vector database, human-support or LLM controls
 unless they are relevant to this particular RFP and proposed architecture.
 
+
+RISK QUALITY AND MITIGATION CONTRACT:
+
+For every material risk, write a complete risk-control analysis:
+1. State the concrete risk event, its cause and its business consequence.
+2. Explain why the likelihood and impact ratings are proportionate.
+3. Give preventive, detective and corrective actions where relevant.
+4. Identify the responsible owner and the evidence or milestone used to
+   verify the mitigation, when supported by the design.
+5. State material residual risk after mitigation.
+6. Ensure the mitigation addresses the described cause, not merely the
+   general topic or a requirement ID.
+7. Keep every proposed control clearly labelled as proposed, not deployed.
+
+SPECIFIC REVIEW OF THE RFP'S STATED CONCERNS:
+
+RISK-001 — API integration and integration complexity:
+The RFP identifies API integration and integration complexity, but does not
+identify an existing external support platform, endpoint or vendor. A
+defensible proposed mitigation may define an API contract and adapter
+boundary, request/response schemas, authentication and transport protection,
+input validation, version compatibility, timeout and retry policies,
+idempotency where applicable, error handling, and contract/integration tests.
+Treat the target system, credentials, API specifications and access approval
+as dependencies requiring confirmation by the appropriate owner. Do not
+claim an integration already exists.
+
+RISK-002 — operational cost and scalability:
+The RFP identifies operational costs and future scalability. Explain the
+cost drivers relevant to the proposed design, such as compute, model
+inference where applicable, document processing, storage, monitoring and
+maintenance. Propose proportionate controls such as workload sizing,
+capacity testing, usage and budget monitoring, resource limits, incremental
+processing, and scaling based on measured demand. Where an AI model or
+hosting option remains undecided, describe comparison and selection as a
+design decision, not an established fact. Do not invent prices, savings,
+traffic volumes, service tiers or numerical targets.
+
+OTHER MATERIAL RISK AREAS:
+Assess security and customer-information protection, availability and
+recovery, source-document quality and freshness, grounded answer accuracy,
+and escalation workflow dependencies only where they are supported by the
+RFP or proposed architecture. Each mitigation must be specific to its risk.
+Do not duplicate the same generic monitoring statement across risks.
+
+CONSISTENCY:
+Risk IDs must be unique. Requirement references must exist in the validated
+RFP requirements. Risk descriptions, ratings, mitigations and assumptions
+must agree with the proposed architecture. A mitigation must not depend on
+an unconfirmed external system without recording that dependency.
+
 Return approximately 5-7 distinct risks when the source supports that number.
 Do not manufacture risks to meet a numerical target.
 

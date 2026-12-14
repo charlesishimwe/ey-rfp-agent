@@ -23,7 +23,8 @@ def test_architecture_does_not_invent_rag_and_is_idempotent():
         "retrieval-augmented generation" in c.get("name", "").lower()
         for c in second["components"]
     )
-    assert all(
+    assert second["components"] == []
+    assert not any(
         c.get("name") == "RFP Requirement Traceability Register"
         for c in second["components"]
     )
@@ -123,19 +124,13 @@ def test_architecture_does_not_invent_requirement_mappings_and_keeps_schema():
         "implementation_evidence", "assumptions",
     }
 
-    implementation_components = [
-        c for c in second["components"]
-        if c.get("name") != "RFP Requirement Traceability Register"
-    ]
-    registers = [
-        c for c in second["components"]
-        if c.get("name") == "RFP Requirement Traceability Register"
-    ]
+    assert len(second["components"]) == 1
+    assert not any(
+        c.get("name") == "RFP Requirement Traceability Register"
+        for c in second["components"]
+    )
 
-    assert len(implementation_components) == 1
-    assert len(registers) == 1
-
-    component = implementation_components[0]
+    component = second["components"][0]
     assert required_fields.issubset(component)
     assert component["requirement_ids"] == []
     assert component["implementation_evidence"] == ""

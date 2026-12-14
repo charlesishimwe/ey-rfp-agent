@@ -706,7 +706,15 @@ def system_page():
     st.write(ui("- No security, privacy or regulatory certification is claimed by this interface.", "- Cette interface ne revendique aucune certification de sécurité, de confidentialité ou de conformité réglementaire."))
     st.divider()
     if st.button(ui("Refresh application", "Actualiser l’application"), use_container_width=True):
+        st.cache_data.clear()
+        st.session_state["_manual_refresh_notice"] = True
         st.rerun()
+
+    if st.session_state.pop("_manual_refresh_notice", False):
+        st.success(ui(
+            "Application refreshed successfully.",
+            "Application actualisée avec succès."
+        ))
 
 
 
